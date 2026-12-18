@@ -24,6 +24,12 @@ jobs:
           curl -L -sS "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/QfqMbkelho3dqwx1GPvcrOpwn3d" -o index.html
           test -s index.html
           wc -c index.html
+      - name: Fetch apple preview
+        run: |
+          mkdir -p apple
+          curl -L -sS "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/KDzNbO0vTo5zrOxjXG1crcE1noc" -o apple/index.html
+          test -s apple/index.html
+          wc -c apple/index.html
       - name: Commit page
         run: |
           git config user.name "github-actions[bot]"
