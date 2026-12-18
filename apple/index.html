@@ -1025,6 +1025,22 @@ body.locked{overflow:hidden}
   .dt-bars14 i{transform:none!important}
   .dt-progbar i{width:99.7%!important}
 }
+
+/* ============ v11: 首屏动效 → 开场动画（Intro） ============ */
+html{scrollbar-gutter:stable}
+.nav{transition:background .3s,box-shadow .3s,opacity .65s var(--ease)}
+html.intro-run{overflow:hidden}
+html.intro-run .nav{opacity:0;pointer-events:none}
+.intro-skip{position:absolute;z-index:6;right:clamp(18px,3.2vw,40px);bottom:clamp(18px,3vh,30px);display:inline-flex;align-items:center;gap:5px;padding:8px 13px 8px 17px;border-radius:980px;background:rgba(29,29,31,.05);color:var(--sub);font-family:inherit;font-size:13px;font-weight:500;letter-spacing:.02em;line-height:1.3;cursor:pointer;opacity:0;visibility:hidden;transform:translate3d(0,8px,0);pointer-events:none;transition:opacity .5s var(--ease),transform .5s var(--ease),background .2s,color .2s,visibility 0s linear .5s}
+.intro-skip i{font-style:normal;font-size:16px;line-height:1;margin-top:-1.5px}
+.intro-skip:hover{background:rgba(29,29,31,.09);color:var(--ink)}
+html.intro-run .intro-skip{opacity:1;visibility:visible;transform:none;pointer-events:auto;transition-delay:.55s,.55s,0s,0s,0s}
+.intro-bar{position:absolute;z-index:6;left:0;bottom:0;width:100%;height:2px;background:linear-gradient(90deg,var(--blue),var(--teal));transform-origin:0 50%;transform:scaleX(0);opacity:0;pointer-events:none;transition:opacity .5s var(--ease)}
+html.intro-run .intro-bar{opacity:.8}
+@media (min-width:768px) and (prefers-reduced-motion: no-preference){
+  .hero{height:calc(var(--vh,1vh)*100);margin-top:calc(-1*var(--nav))}
+  .hero-stage{position:relative;top:auto}
+}
 </style>
 </head>
 <body>
@@ -1092,6 +1108,8 @@ body.locked{overflow:hidden}
       </div>
     </div>
     <div class="hero-cue" id="heroCue" aria-hidden="true"><span>继续下滑</span><i></i></div>
+    <button type="button" class="intro-skip" id="introSkip">跳过开场 <i>›</i></button>
+    <i class="intro-bar" id="introBar" aria-hidden="true"></i>
   </div>
 </section>
 
@@ -2123,12 +2141,14 @@ if('IntersectionObserver' in window){
   var P=[], SPK=[], noise=[], STR=[], NZD=[], MOT=[];
   var cur={hp:-1,pb:0,pc:0,pw:0,pf:0,curveA:1,dustA:1,sparkA:1,reveal:0,s:1,ty:0,lineY:180,wv:1,sigA:0,nzA:0,moteA:0,fly:0};
   var raf=0, running=false, inView=true, t0=performance.now();
-  var sf=0, autoP=0, autoStart=0, autoDone=false, AUTO_MS=6200, AUTO_EPS=0.004, dirty=true;
+  var dirty=true;
   var flyAuto=0; /* 开场“收束”进度：粒子在最后约 2s 内才离开字形飞向波形线 */
   var cue=$('#heroCue',hero);
+  var skipBtn=$('#introSkip'), introBar=$('#introBar');
   var startAtTop=(window.scrollY||window.pageYOffset||0)<8 && !location.hash;
-  var autoScrollArmed=false, autoScrolling=false, autoScrollStarted=false, autoScrollDone=false, asRaf=0, asT0=0, asFrom=0, asTo=0;
-  var AUTO_SCROLL_MS=2300, AUTO_HOLD_MS=420, autoDoneAt=0;
+  /* v11 开场动画：第一幕沿用 6.2s 慢开场（尾部 2s 粒子收束到波形线），停顿 0.42s，第二幕 2.3s 完成 字形上移 + 窗口升起 + 收尾文案，合计 8.92s */
+  var ACT1_MS=6200, INTRO_HOLD_MS=420, ACT2_MS=2300, INTRO_MS=ACT1_MS+INTRO_HOLD_MS+ACT2_MS;
+  var introDone=false, introStarted=false, introStartTs=0, introP=0, introLastP=0;
   var mouse={x:-9999,y:-9999,on:false,e:0};
   var seed=20261218;
   function rnd(){seed=(seed*16807)%2147483647;return (seed-1)/2147483646;}
@@ -2228,13 +2248,22 @@ if('IntersectionObserver' in window){
     flyAuto=0.48*(1-Math.pow(1-lt,2)); /* 起速利落，临近波形线轻柔落位 */
     return 0.20*lead+0.22*tail;
   }
-  function combinedP(){ return autoP+sf*(1-autoP); }
+  function introEval(el){
+    /* 开场动画总时间线：el 为自开场起的毫秒数；返回 {p:画面进度, fly:粒子飞向波形的进度, k:整体 0..1} */
+    if(el<ACT1_MS){
+      var at=clamp(el/ACT1_MS,0,1);
+      return {p:autoPhase(at),fly:flyAuto,k:clamp(el/INTRO_MS,0,1)};
+    }
+    flyAuto=1;
+    if(el<ACT1_MS+INTRO_HOLD_MS){
+      return {p:0.42,fly:1,k:clamp(el/INTRO_MS,0,1)};
+    }
+    var k2=clamp((el-ACT1_MS-INTRO_HOLD_MS)/ACT2_MS,0,1);
+    return {p:0.42+easeC(k2)*0.58,fly:1,k:clamp(el/INTRO_MS,0,1)};
+  }
   function needLoop(){
-    if(!active||!inView||cur.hp<0) return false;
-    if(autoScrolling) return true;
-    if(autoDone) return true;          /* 自动播放结束后：停留、手动下滑、终态都保持粒子循环 */
-    if(cur.hp>=0.36) return true;      /* 接近/进入信号阶段：波形线与粒子常驻 */
-    return sf<=AUTO_EPS||dirty;
+    if(!active||!inView) return false;
+    return true; /* 开场播放中逐帧驱动；结束后保持标题周边常驻粒子（离开视口即停） */
   }
   function ensureLoop(){
     var need=needLoop();
@@ -2248,17 +2277,15 @@ if('IntersectionObserver' in window){
     if(!running) return;
     var t=(ts-t0)/1000;
     if(cur.reveal<1) cur.reveal=easeO(clamp((ts-t0-260)/1900,0,1));
-    if(!autoDone&&inView){
-      if(sf<=AUTO_EPS){
-        if(!autoStart) autoStart=ts;
-        var at=clamp((ts-autoStart)/AUTO_MS,0,1);
-        autoP=autoPhase(at);
-        if(at>=1){autoDone=true;autoP=0.42;flyAuto=1;autoDoneAt=ts;if(startAtTop) autoScrollArmed=true;}
-      }
-      cur.fly=(sf>AUTO_EPS)?combinedP():flyAuto; /* 用户接管滚动时，飞行进度跟随滚动；自动播放时只由收束段驱动 */
-      setProgress(combinedP());
-    } else if(autoDone&&inView&&autoScrollArmed&&!autoScrollStarted&&!autoScrollDone){
-      if(ts-autoDoneAt>=AUTO_HOLD_MS&&sf<=AUTO_EPS) startAutoScroll();
+    if(!introDone&&inView){
+      if(!introStarted){introStarted=true;introStartTs=ts;}
+      var el=ts-introStartTs;
+      var r=introEval(el);
+      introP=r.k; introLastP=r.p;
+      cur.fly=r.fly;
+      if(introBar) introBar.style.transform='scaleX('+clamp(r.k,0,1).toFixed(4)+')';
+      if(el>=INTRO_MS) finishIntro();
+      else setProgress(r.p);
     }
     mouse.e*=0.94;
     drawCurve(t,cur);
@@ -2267,41 +2294,17 @@ if('IntersectionObserver' in window){
     if(needLoop()){raf=requestAnimationFrame(tick);}
     else{running=false;if(cur.hp>=0.575){fctx.clearRect(0,0,W,H);dctx.clearRect(0,0,W,H);}}
   }
-  function startAutoScroll(){
-    if(autoScrolling||!active) return;
-    autoScrolling=true; autoScrollStarted=true;
-    asFrom=window.scrollY||window.pageYOffset||0;
-    var total=hero.offsetHeight-stage.offsetHeight;
-    asTo=hero.offsetTop+total;
-    asT0=performance.now();
-    root.style.scrollBehavior='auto';
-    cancelAnimationFrame(asRaf);
-    asRaf=requestAnimationFrame(autoScrollTick);
+  function finishIntro(){
+    if(introDone) return;
+    introDone=true; introStarted=true; introP=1; introLastP=1;
+    flyAuto=1; cur.fly=1;
+    if(introBar) introBar.style.transform='scaleX(1)';
+    root.classList.remove('intro-run');
+    setProgress(1);
   }
-  function autoScrollTick(ts){
-    if(!autoScrolling) return;
-    var k=clamp((ts-asT0)/AUTO_SCROLL_MS,0,1);
-    var e=easeC(k);
-    window.scrollTo(0,asFrom+(asTo-asFrom)*e);
-    if(k>=1){finishAutoScroll();return;}
-    asRaf=requestAnimationFrame(autoScrollTick);
-  }
-  function finishAutoScroll(){
-    autoScrolling=false; autoScrollDone=true; autoScrollArmed=false;
-    cancelAnimationFrame(asRaf);
-    root.style.scrollBehavior='';
-    onScroll();
-  }
-  function cancelAutoScroll(){
-    if(!autoScrolling) return;
-    autoScrolling=false; autoScrollDone=true; autoScrollArmed=false;
-    cancelAnimationFrame(asRaf);
-    root.style.scrollBehavior='';
-    onScroll();
-  }
-  function interruptAuto(){
-    if(autoScrolling){cancelAutoScroll();return;}
-    if(autoScrollArmed&&!autoScrollStarted&&!autoScrollDone){autoScrollArmed=false;autoScrollDone=true;}
+  function skipIntro(){
+    if(!active||introDone) return;
+    finishIntro();
   }
   function drawCurve(t,st){
     if(!fctx||W<10) return;
@@ -2525,7 +2528,7 @@ if('IntersectionObserver' in window){
     cur.moteA=smooth(clamp((pb-0.35)/0.5,0,1));
     cur.nzA=cur.sigA*(1-0.55*smooth(clamp((pc-0.5)/0.5,0,1)));
     var wo=smooth(clamp(pw/0.22,0,1));
-    var cueOn=(autoDone&&!autoScrolling&&!(autoScrollArmed&&!autoScrollStarted&&!autoScrollDone))?1-smooth(clamp(sf/0.05,0,1)):0;
+    var cueOn=0; /* v11：开场动画自带收尾引导，不再显示“继续下滑”提示 */
     var hs=hero.style;
     hs.setProperty('--hs',s.toFixed(4));
     hs.setProperty('--hy',ty.toFixed(2)+'px');
@@ -2559,16 +2562,14 @@ if('IntersectionObserver' in window){
     ensureLoop();
   }
   heroUpdate=function(){
+    /* v11：首屏不再随滚动擦除；开场动画结束后画面固定为终态，滚动只负责把页面带向下方内容 */
     if(!active) return;
-    var hr=hero.getBoundingClientRect();
-    var total=hero.offsetHeight-stage.offsetHeight;
-    sf=total>0?clamp((-hr.top)/total,0,1):0;
-    setProgress(combinedP());
+    if(introDone&&cur.hp!==1) setProgress(1);
   };
   heroMeasure=function(){
-    if(autoScrolling) cancelAutoScroll();
     active=!(isMobile()||reduce.matches);
     if(!active){
+      root.classList.remove('intro-run');
       if(running){running=false;cancelAnimationFrame(raf);}
       if(W>0){fctx.clearRect(0,0,W,H);dctx.clearRect(0,0,W,H);}
       return;
@@ -2591,7 +2592,8 @@ if('IntersectionObserver' in window){
     var titleTopRel=title.offsetTop, titleH=title.offsetHeight;
     var introTopRel=titleTopRel+titleH+H*0.02;
     var introH=intro.offsetHeight||170;
-    var navInset=Math.min(52,Math.max(0,Math.round(stageRect.top)));
+    var heroAbsTop=hero.getBoundingClientRect().top+(window.scrollY||window.pageYOffset||0);
+    var navInset=Math.min(52,Math.max(0,Math.round(heroAbsTop)));
     var centerRel=(H-navInset)/2;
     var padTop=Math.max(46,Math.round(initF*0.36));
     var copyT=centerRel+(padTop-introTopRel-introH)/2;
@@ -2614,7 +2616,18 @@ if('IntersectionObserver' in window){
     for(var i=0;i<nzs.length;i++){ var sp=nzs[i]; gBase.push({x:copyL+sp.offsetLeft,y:copyT+sp.offsetTop,w:sp.offsetWidth,h:sp.offsetHeight}); }
     sigBase=sig?{x:copyL+sig.offsetLeft,y:copyT+sig.offsetTop,w:sig.offsetWidth,h:sig.offsetHeight}:null;
     buildParticles(cs.fontFamily,cs.fontWeight||'700');
-    heroUpdate();
+    if(!introDone){
+      if(!startAtTop){
+        finishIntro(); /* 非页首进入（锚点 / 恢复滚动位置）：直接呈现终态 */
+      }else{
+        root.classList.add('intro-run');
+        if(!introStarted&&introBar) introBar.style.transform='scaleX(0)';
+        setProgress(introStarted?introLastP:0);
+        if(!running) ensureLoop();
+      }
+    }else{
+      setProgress(1);
+    }
   };
   hero.addEventListener('pointermove',function(e){
     if(!active||e.pointerType==='touch') return;
@@ -2623,16 +2636,20 @@ if('IntersectionObserver' in window){
     mouse.e=Math.min(1.8,mouse.e+0.4);
   },{passive:true});
   hero.addEventListener('pointerleave',function(){mouse.on=false;});
-  window.addEventListener('wheel',interruptAuto,{passive:true});
-  window.addEventListener('touchstart',interruptAuto,{passive:true});
+  if(skipBtn) skipBtn.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();skipIntro();});
+  window.addEventListener('wheel',skipIntro,{passive:true});
+  window.addEventListener('touchstart',skipIntro,{passive:true});
   window.addEventListener('keydown',function(e){
+    if(!active||introDone) return;
+    if(e.key==='Escape'||e.key==='Esc'){skipIntro();return;}
     var k=e.key;
-    if(k==='ArrowDown'||k==='ArrowUp'||k==='PageDown'||k==='PageUp'||k===' '||k==='Spacebar'||k==='Home'||k==='End') interruptAuto();
+    if(k==='ArrowDown'||k==='ArrowUp'||k==='PageDown'||k==='PageUp'||k===' '||k==='Spacebar'||k==='Home'||k==='End'){e.preventDefault();skipIntro();}
   });
-  window.addEventListener('mousedown',function(e){
-    if(autoScrolling&&(e.target===root||e.target===doc.body)) cancelAutoScroll();
-  });
-  doc.addEventListener('click',function(){ interruptAuto(); },true);
+  doc.addEventListener('click',function(e){
+    if(introDone) return;
+    if(skipBtn&&e.target&&e.target.closest&&e.target.closest('#introSkip')) return;
+    skipIntro();
+  },true);
   if('IntersectionObserver' in window){
     new IntersectionObserver(function(en){inView=en[0].isIntersecting;ensureLoop();},{threshold:0}).observe(hero);
   }
