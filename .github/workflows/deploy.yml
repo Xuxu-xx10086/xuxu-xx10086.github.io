@@ -30,12 +30,12 @@ jobs:
           curl -L -sS "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/KDzNbO0vTo5zrOxjXG1crcE1noc" -o apple/index.html
           test -s apple/index.html
           wc -c apple/index.html
-      - name: Commit page
+      - name: Commit pages
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add index.html
-          git diff --cached --quiet || git commit -m "publish page [skip ci]"
+          git add index.html apple/index.html
+          git diff --cached --quiet || git commit -m "publish pages [skip ci]"
           git push
       - name: Configure Pages
         uses: actions/configure-pages@v5
