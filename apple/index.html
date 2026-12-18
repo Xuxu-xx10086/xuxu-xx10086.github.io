@@ -1168,6 +1168,11 @@ html.intro-run .intro-bar{opacity:.8}
   .hl-view .hcard:has(.hvic) .hvic{height:200px}
   .hl-view .hcard:has(.hvic) .hvic img{height:100%;object-fit:cover;object-position:left top}
 }
+/* ============ v14: 分步滚动（滚轮一次 = 完整跑完一段动效） ============ */
+.hero.hero-done h1 .nz{animation:none}
+.hero.hero-done:not(.is-calm) #heroTitle{cursor:zoom-out}
+.hero.hero-done.is-calm #heroTitle{cursor:zoom-in}
+
 </style>
 </head>
 <body>
@@ -2215,7 +2220,9 @@ function update(){
         p.wrap.style.setProperty('--gf',gf.toFixed(3));
       }
       if(p.img&&p.panMax>0&&!reduce.matches){
-        p.img.style.transform='translate3d(0,'+(-p.panMax*pr).toFixed(1)+'px,0)';
+        var pp=pr;
+        if(window.__pinPan) pp=window.__pinPan(p,pr);
+        p.img.style.transform='translate3d(0,'+(-p.panMax*pp).toFixed(1)+'px,0)';
       }
     }
   }
@@ -2230,6 +2237,7 @@ function measure(){
   collectPins();
   if(window.__pinMeasure) window.__pinMeasure();
   if(heroMeasure) heroMeasure();
+  if(window.__stepMeasure) window.__stepMeasure();
   update();
 }
 
@@ -2315,6 +2323,7 @@ if('IntersectionObserver' in window){
   /* v13 开场动画：第一幕 2.35s（字落位 → 尾段粒子收束到波形线），停顿 0.17s，第二幕 1.48s 完成 字形上移 + 窗口升起 + 收尾文案，合计 4.0s */
   var ACT1_MS=2350, INTRO_HOLD_MS=170, ACT2_MS=1480, INTRO_MS=ACT1_MS+INTRO_HOLD_MS+ACT2_MS;
   var introDone=false, introStarted=false, introStartTs=0, introP=0, introLastP=0;
+  var introDoneAt=0, heroBig=false, heroSeeking=false;
   var mouse={x:-9999,y:-9999,on:false,e:0};
   var seed=20261218;
   function rnd(){seed=(seed*16807)%2147483647;return (seed-1)/2147483646;}
@@ -2471,6 +2480,8 @@ if('IntersectionObserver' in window){
     flyAuto=1; cur.fly=1;
     if(introBar) introBar.style.transform='scaleX(1)';
     root.classList.remove('intro-run');
+    introDoneAt=performance.now();
+    hero.classList.add('hero-done');
     setProgress(1);
   }
   function skipIntro(){
@@ -2735,9 +2746,7 @@ if('IntersectionObserver' in window){
     ensureLoop();
   }
   heroUpdate=function(){
-    /* v11：首屏不再随滚动擦除；开场动画结束后画面固定为终态，滚动只负责把页面带向下方内容 */
-    if(!active) return;
-    if(introDone&&cur.hp!==1) setProgress(1);
+    /* v14：hero 不再随滚动擦除；终态 / 开场大字两种状态由分步滚动控制器的虚拟时间线来回切换 */
   };
   heroMeasure=function(){
     active=!(isMobile()||reduce.matches);
@@ -2797,8 +2806,12 @@ if('IntersectionObserver' in window){
         setProgress(introStarted?introLastP:0);
         if(!running) ensureLoop();
       }
+    }else if(heroSeeking){
+      setProgress(clamp(cur.hp,0,1));
     }else{
-      setProgress(1);
+      cur.fly=heroBig?0:1;
+      introLastP=heroBig?0:1;
+      setProgress(heroBig?0:1);
     }
   };
   hero.addEventListener('pointermove',function(e){
@@ -2825,6 +2838,16 @@ if('IntersectionObserver' in window){
   if('IntersectionObserver' in window){
     new IntersectionObserver(function(en){inView=en[0].isIntersecting;ensureLoop();},{threshold:0}).observe(hero);
   }
+  window.__heroCtl={
+    INTRO_MS:INTRO_MS,
+    ready:function(){return active&&introDone;},
+    busy:function(){return heroSeeking;},
+    state:function(){return cur.hp>0.5?'final':'big';},
+    doneAt:function(){return introDoneAt;},
+    begin:function(){heroSeeking=true;if(introBar) introBar.style.transform='scaleX(1)';},
+    seek:function(el){var r=introEval(clamp(el,0,INTRO_MS));introLastP=r.p;cur.fly=r.fly;setProgress(r.p);},
+    end:function(big){heroSeeking=false;heroBig=!!big;cur.fly=big?0:1;introLastP=big?0:1;setProgress(big?0:1);}
+  };
   if(doc.fonts&&doc.fonts.ready&&doc.fonts.ready.then){
     doc.fonts.ready.then(function(){ if(active) heroMeasure(); });
   }
@@ -3573,6 +3596,11 @@ if(doc.fonts&&doc.fonts.ready&&doc.fonts.ready.then){
       gateUpdate(gp);
     }
   };
+  /* v14: 03 证据与复测的窗口截图跟随闸门阶段（--gp）平移，滑一站图片跳一段 */
+  window.__pinPan=function(p,pr){
+    if(p.pin&&p.pin.classList.contains('e-pin')) return Math.max(0,Math.min(1,(pr-0.08)/0.72));
+    return pr;
+  };
 
   /* --- 初始（手机端未钉住：闸门直接全亮；桌面端在首帧 update 时由 __pinAdv 接管） --- */
   if(mqM.matches&&evSec){
@@ -3602,6 +3630,273 @@ if(doc.fonts&&doc.fonts.ready&&doc.fonts.ready.then){
     });
     c.addEventListener('pointerleave',function(){ c.style.setProperty('--hov','0'); });
   });
+})();
+</script>
+<script>
+/* ---------- v14: 分步滚动控制器（一次滚轮手势 = 完整跑完一段跟随动效） ---------- */
+(function(){
+  'use strict';
+  var doc=document, root=doc.documentElement;
+  var reduce=window.matchMedia('(prefers-reduced-motion: reduce)');
+  var mqM=window.matchMedia('(max-width: 767px)');
+  var NAV=52, QUIET=120, CAPTURE=260;
+  var zones=[], anim=null, lastEvt=0, inGesture=false, settleT=null, lastEnd=0, noSettleUntil=0;
+  function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+  function curY(){return window.scrollY||window.pageYOffset||0;}
+  function controls(){return !mqM.matches&&!reduce.matches;}
+  function H(){return window.__heroCtl||null;}
+  function absTop(el){return el.getBoundingClientRect().top+curY();}
+  function easeC(x){return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;}
+  function maxY(){return Math.max(0,root.scrollHeight-window.innerHeight);}
+
+  function isZoneSec(sec){
+    if(!sec||!sec.id) return false;
+    if(sec.id==='highlights'||sec.id==='chain') return true;
+    return sec.classList.contains('chapter')&&sec.hasAttribute('data-pin');
+  }
+  function measureZones(){
+    zones=[];
+    if(!controls()) return;
+    var hs=doc.getElementById('highlights'), k;
+    if(hs&&hs.classList.contains('hpin')){
+      var st=hs.querySelector('.hl-stage');
+      var htotal=hs.offsetHeight-(st?st.offsetHeight:window.innerHeight-NAV);
+      var htop=absTop(hs)-NAV;
+      if(htotal>60){
+        var hstops=[]; for(k=0;k<5;k++) hstops.push(htop+htotal*k/4);
+        zones.push({id:'highlights',sec:hs,yTop:htop,total:htotal,yBot:htop+htotal,stops:hstops});
+      }
+    }
+    Array.prototype.forEach.call(doc.querySelectorAll('.chapter[data-pin]'),function(sec){
+      var wrap=sec.querySelector('.pin-wrap'), pin=sec.querySelector('.pin');
+      if(!wrap||!pin) return;
+      var total=wrap.offsetHeight-pin.offsetHeight; if(total<=40) return;
+      var top=absTop(wrap)-NAV, stops=[], j;
+      if(sec.id==='research'){
+        var ST=0.10,EN=0.78,N=4;
+        for(j=0;j<N;j++) stops.push(top+total*(ST+((j+0.56)/N)*(EN-ST)));
+      }else if(sec.id==='evidence'){
+        for(j=0;j<4;j++) stops.push(top+total*(0.08+0.72*(j/3)));
+      }else{
+        stops=[top+total];
+      }
+      zones.push({id:sec.id,sec:sec,yTop:top,total:total,yBot:top+total,stops:stops});
+    });
+    var cw=doc.getElementById('chainWrap'), cs=doc.getElementById('chainStage');
+    if(cw&&cs){
+      var ctotal=cw.offsetHeight-cs.offsetHeight;
+      if(ctotal>60){
+        var ctop=absTop(cw)-NAV, cst=[];
+        for(k=0;k<6;k++) cst.push(ctop+ctotal*((k+0.5)/7));
+        cst.push(ctop+ctotal);
+        zones.push({id:'chain',sec:doc.getElementById('chain'),yTop:ctop,total:ctotal,yBot:ctop+ctotal,stops:cst});
+      }
+    }
+    zones.sort(function(a,b){return a.yTop-b.yTop;});
+    zones.forEach(function(z,i){
+      z.prev=zones[i-1]||null; z.next=zones[i+1]||null;
+      z.chainPrev=!!(z.prev&&z.prev.sec&&z.sec&&z.sec.previousElementSibling===z.prev.sec);
+      z.chainNext=!!(z.next&&z.next.sec&&z.sec&&z.sec.nextElementSibling===z.next.sec);
+      z.retUp=null; z.retDown=null;
+    });
+    zones.forEach(function(z){
+      var n=z.sec?z.sec.nextElementSibling:null;
+      while(n&&(isZoneSec(n)||n.id==='highlights')) n=n.nextElementSibling;
+      z.freeNext=n?Math.max(0,absTop(n)-NAV):null;
+      if(z.freeNext==null) z.freeNext=Math.min(maxY(),z.yBot+Math.round(window.innerHeight*0.85));
+      var p=z.sec?z.sec.previousElementSibling:null;
+      while(p&&(isZoneSec(p)||p.id==='highlights')) p=p.previousElementSibling;
+      z.freePrev=p?Math.max(0,absTop(p)-NAV):0;
+    });
+  }
+
+  function nearestStop(z,y){
+    var best=z.stops[0], bd=1e9,i,d;
+    for(i=0;i<z.stops.length;i++){ d=Math.abs(z.stops[i]-y); if(d<bd){bd=d;best=z.stops[i];} }
+    return best;
+  }
+  function findZone(y){
+    for(var i=0;i<zones.length;i++){ var z=zones[i]; if(y>z.yTop-CAPTURE&&y<z.yBot+CAPTURE) return z; }
+    return null;
+  }
+  function exitDown(z){ return z.chainNext?{y:z.next.stops[0],z:z.next,ret:null,exit:true}:{y:(z.retDown!=null?z.retDown:z.freeNext),z:null,ret:null,exit:true}; }
+  function exitUp(z){ return z.chainPrev?{y:z.prev.stops[z.prev.stops.length-1],z:z.prev,ret:null,exit:true}:{y:(z.retUp!=null?z.retUp:z.freePrev),z:null,ret:null,exit:true}; }
+
+  function plan(y,dir){
+    var hl=H(), i, z, S, n;
+    if(y<=2){
+      if(!hl||!hl.ready()||hl.busy()) return null;
+      var st=hl.state();
+      if(dir<0){ return st==='final'?{type:'hero',to:0}:null; }
+      if(st==='big') return {type:'hero',to:1};
+      if(zones.length&&zones[0].id==='highlights') return {type:'scroll',y:zones[0].stops[0],z:zones[0],ret:null};
+      return null;
+    }
+    z=findZone(y); if(!z) return null;
+    S=z.stops; n=S.length;
+    if(y<z.yTop-2){ return dir>0?{type:'scroll',y:S[0],z:z,ret:'up'}:null; }
+    if(y>z.yBot+2){ return dir<0?{type:'scroll',y:S[n-1],z:z,ret:'down'}:null; }
+    if(y<S[0]-1.5){
+      if(dir>0) return {type:'scroll',y:S[0],z:z,ret:null};
+      var eu=exitUp(z); return {type:'scroll',y:eu.y,z:eu.z,ret:null,exit:true};
+    }
+    if(y>S[n-1]+1.5){
+      if(dir<0) return {type:'scroll',y:S[n-1],z:z,ret:null};
+      var ed=exitDown(z); return {type:'scroll',y:ed.y,z:ed.z,ret:null,exit:true};
+    }
+    if(dir>0){
+      for(i=0;i<n;i++){ if(S[i]>y+1.5) return {type:'scroll',y:S[i],z:z,ret:null}; }
+      var ed2=exitDown(z); return {type:'scroll',y:ed2.y,z:ed2.z,ret:null,exit:true};
+    }
+    for(i=n-1;i>=0;i--){ if(S[i]<y-1.5) return {type:'scroll',y:S[i],z:z,ret:null}; }
+    var eu2=exitUp(z); return {type:'scroll',y:eu2.y,z:eu2.z,ret:null,exit:true};
+  }
+
+  function startTween(a){
+    a.t0=performance.now();
+    anim=a;
+    a._sb=root.style.scrollBehavior;
+    root.style.scrollBehavior='auto';
+    requestAnimationFrame(function step(ts){
+      if(anim!==a) return;
+      var k=clamp((ts-a.t0)/a.dur,0,1), e=easeC(k);
+      if(a.kind==='hero'){
+        var hl=H(); if(hl) hl.seek(a.from+(a.to-a.from)*e);
+      }else{
+        window.scrollTo(0,a.from+(a.to-a.from)*e);
+      }
+      if(k<1){ requestAnimationFrame(step); }
+      else{
+        if(a.kind==='hero'){ var h2=H(); if(h2) h2.end(a.to<h2.INTRO_MS*0.5); }
+        else{ window.scrollTo(0,a.to); }
+        root.style.scrollBehavior=a._sb||'';
+        anim=null; lastEnd=performance.now();
+        if(a.exit) noSettleUntil=performance.now()+480;
+      }
+    });
+  }
+  function flick(target,z,ret,exit){
+    target=clamp(target,0,maxY());
+    var from=curY(), dist=Math.abs(target-from);
+    if(dist<1.5) return;
+    if(ret==='up'&&z) z.retUp=from;
+    if(ret==='down'&&z) z.retDown=from;
+    startTween({kind:'scroll',from:from,to:target,dur:clamp(460+dist*0.5,520,1300),exit:!!exit});
+  }
+  function startHero(to){
+    var hl=H(); if(!hl) return;
+    hl.begin();
+    startTween({kind:'hero',from:to?0:hl.INTRO_MS,to:to?hl.INTRO_MS:0,dur:to?1550:1500});
+  }
+  function runPlan(pl){
+    if(pl.type==='hero') startHero(pl.to); else flick(pl.y,pl.z,pl.ret,pl.exit);
+  }
+
+  function onWheel(e){
+    if(!controls()) return;
+    if(e.defaultPrevented||e.ctrlKey) return;
+    if(doc.body.classList.contains('locked')) return;
+    var hl=H(); if(!hl||!hl.ready()) return;
+    var now=performance.now(), gap=now-lastEvt; lastEvt=now;
+    if(hl.busy()||anim){ e.preventDefault(); inGesture=true; return; }
+    if(now-hl.doneAt()<200){ e.preventDefault(); inGesture=true; return; }
+    if(gap<QUIET&&inGesture){ e.preventDefault(); return; }
+    inGesture=false;
+    if(Math.abs(e.deltaX)>Math.abs(e.deltaY)*1.2) return;
+    var dy=e.deltaY; if(!dy) return;
+    if(e.deltaMode===1) dy*=16; else if(e.deltaMode===2) dy*=window.innerHeight;
+    var pl=plan(curY(),dy>0?1:-1);
+    if(!pl) return;
+    e.preventDefault(); inGesture=true;
+    runPlan(pl);
+  }
+  window.addEventListener('wheel',onWheel,{passive:false});
+
+  window.addEventListener('keydown',function(e){
+    if(!controls()||e.defaultPrevented) return;
+    if(e.ctrlKey||e.metaKey||e.altKey) return;
+    if(doc.body.classList.contains('locked')) return;
+    var t=e.target;
+    if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable)) return;
+    var hl=H(); if(!hl||!hl.ready()) return;
+    var k=e.key, dir=0;
+    if(k==='ArrowDown'||k==='PageDown'||k===' '||k==='Spacebar') dir=1;
+    else if(k==='ArrowUp'||k==='PageUp') dir=-1;
+    else return;
+    if(dir===1&&t&&t.closest&&t.closest('a,button,[role="button"]')) return;
+    var now=performance.now(), gap=now-lastEvt; lastEvt=now;
+    if(hl.busy()||anim){ e.preventDefault(); inGesture=true; return; }
+    if(gap<QUIET&&inGesture){ e.preventDefault(); return; }
+    inGesture=false;
+    var pl=plan(curY(),dir);
+    if(!pl) return;
+    e.preventDefault(); inGesture=true;
+    runPlan(pl);
+  });
+
+  window.addEventListener('scroll',function(){
+    if(anim) return;
+    if(settleT) clearTimeout(settleT);
+    settleT=setTimeout(function(){
+      settleT=null;
+      var y0=curY();
+      /* 多等一帧：主线程卡顿后 scrollY 可能还没同步，避免把原生平滑滚动误判为“停稳” */
+      requestAnimationFrame(function(){ if(anim) return; if(Math.abs(curY()-y0)>1) return; settle(); });
+    },160);
+  },{passive:true});
+  function settle(){
+    if(anim||!controls()) return;
+    if(performance.now()<noSettleUntil) return;
+    var hl=H(); if(hl&&(hl.busy()||!hl.ready())) return;
+    var hv=doc.getElementById('hlView'); if(hv&&hv.classList.contains('dragging')) return;
+    var y=curY(); if(y<=2) return;
+    var z=findZone(y); if(!z) return;
+    if(y<z.yTop-2){ flick(z.stops[0],z,'up',false); return; }        /* 落在入口捕获带（深链 / 锚点 / 甩动）→ 补到首站 */
+    if(y>z.yBot+2){ flick(z.stops[z.stops.length-1],z,'down',false); return; }
+    var s=nearestStop(z,y);
+    if(Math.abs(s-y)<2.5) return;
+    flick(s,z,null,false);
+  }
+
+  /* 页内锚点（导航 / 章节内跳转链接）：钉住区直接补到首站 */
+  doc.addEventListener('click',function(e){
+    if(!controls()) return;
+    if(doc.body.classList.contains('locked')) return;
+    var a=e.target&&e.target.closest?e.target.closest('a[href^="#"]'):null;
+    if(!a) return;
+    var id=(a.getAttribute('href')||'').slice(1);
+    if(!id) return;
+    var el=doc.getElementById(id); if(!el) return;
+    var hl=H(); if(!hl||!hl.ready()||hl.busy()) return;
+    var z=null;
+    for(var i=0;i<zones.length;i++){ if(zones[i].sec===el){ z=zones[i]; break; } }
+    if(!z) return;                   /* 自由区段落：交给浏览器原生锚点滚动 */
+    e.preventDefault();
+    if(anim) return;
+    try{ if(history.replaceState) history.replaceState(null,'','#'+id); }catch(err){}
+    flick(z.stops[0],z,null,false);
+  });
+
+  var heroTitle=doc.getElementById('heroTitle');
+  if(heroTitle){
+    heroTitle.addEventListener('click',function(){
+      if(!controls()) return;
+      var hl=H(); if(!hl||!hl.ready()||hl.busy()||anim) return;
+      if(curY()>2) return;
+      var st=hl.state();
+      if(st==='final') startHero(0); else if(st==='big') startHero(1);
+    });
+  }
+
+  window.__stepState=function(){
+    return {y:curY(),anim:!!anim,animTo:anim?anim.to:null,inGesture:inGesture,gestureGap:performance.now()-lastEvt,
+      zones:zones.map(function(z){return {id:z.id,yTop:Math.round(z.yTop*10)/10,yBot:Math.round(z.yBot*10)/10,stops:z.stops.map(function(s){return Math.round(s*10)/10;}),chainPrev:z.chainPrev,chainNext:z.chainNext,freeNext:z.freeNext&&Math.round(z.freeNext),freePrev:Math.round(z.freePrev),retUp:z.retUp&&Math.round(z.retUp),retDown:z.retDown&&Math.round(z.retDown)};})};
+  };
+  window.__stepPlan=function(y,dir){var p=plan(y,dir);return p?{y:Math.round(p.y*10)/10,type:p.type}:null;};
+  window.__stepMeasure=measureZones;
+  measureZones();
+  window.addEventListener('load',function(){ measureZones(); });
+  if(doc.fonts&&doc.fonts.ready&&doc.fonts.ready.then) doc.fonts.ready.then(function(){ measureZones(); });
 })();
 </script>
 </body>
