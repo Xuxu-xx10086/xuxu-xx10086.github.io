@@ -27,7 +27,7 @@ jobs:
       - name: Fetch apple preview
         run: |
           mkdir -p apple
-          curl -L -sS "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/H0MTbkepqoNpKDxoMyvcTg4JnFh" -o apple/index.html
+          curl -L -sS "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/HJbIbKyJuod6HHxMuW8cbJXjnNd" -o apple/index.html
           test -s apple/index.html
           wc -c apple/index.html
       - name: Commit pages
