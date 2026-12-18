@@ -93,6 +93,8 @@ body.locked{overflow:hidden}
 .hero h1 .nz{opacity:var(--nzo,1);text-shadow:calc(var(--ab,1)*2.6px) 0 rgba(0,113,227,.42),calc(var(--ab,1)*-2.6px) 0 rgba(10,154,148,.36),0 0 calc(var(--ab,1)*18px) rgba(0,113,227,calc(var(--ab,1)*.12));animation:heroCh .9s var(--ease) backwards,nzGlitch 2.7s steps(1,end) 1.35s infinite;animation-delay:calc(.14s + var(--i)*.055s),1.35s;will-change:opacity}
 .hero.is-calm h1 .nz{animation:none}
 .hero h1 .sig{color:var(--blue);text-shadow:0 0 calc(var(--gl,0)*24px) rgba(0,113,227,calc(var(--gl,0)*.5))}
+@keyframes sigBreath{0%,100%{text-shadow:0 0 8px rgba(0,113,227,.2)}50%{text-shadow:0 0 28px rgba(0,113,227,.62)}}
+.hero.is-calm h1 .sig{animation:sigBreath 3.2s ease-in-out infinite}
 @keyframes heroCh{from{opacity:0;transform:translate3d(0,.42em,0)}to{opacity:1;transform:none}}
 @keyframes nzGlitch{0%,6%{transform:translate3d(0,0,0)}6.6%{transform:translate3d(-2px,1px,0) skewX(-5deg)}7.4%,33%{transform:translate3d(0,0,0)}33.6%{transform:translate3d(1.6px,-1px,0)}34.6%,60%{transform:translate3d(0,0,0)}60.6%{transform:translate3d(-1.4px,.5px,0) skewX(4deg)}61.8%,82%{transform:translate3d(0,0,0)}82.6%{transform:translate3d(2px,0,0)}83.6%,100%{transform:translate3d(0,0,0)}}
 .mbr{display:none}
@@ -345,17 +347,30 @@ body.locked{overflow:hidden}
 /* ============ roadmap ============ */
 .roadmap{padding:clamp(84px,12vh,130px) 0;background:#fff;text-align:center}
 .rm-track{position:relative;display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-top:56px;text-align:left}
-.rm-base{position:absolute;left:0;right:0;top:7px;height:1.5px;border-radius:2px;background:var(--line2);overflow:hidden}
-.rm-base i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--indigo) 36%,var(--teal) 70%,var(--amber));transform:scaleX(0);transform-origin:left;transition:transform 1.5s var(--ease) .15s}
-.roadmap.in .rm-base i{transform:none}
+.rm-base{position:absolute;left:0;right:0;top:7px;height:1.5px;border-radius:2px;background:var(--line2)}
+.rm-base i{position:absolute;inset:0;display:block;border-radius:2px;background:linear-gradient(90deg,var(--blue),var(--indigo) 36%,var(--teal) 70%,var(--amber))}
+.rm-base b{position:absolute;left:0;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--blue);opacity:0;pointer-events:none;will-change:transform;transition:opacity .5s linear}
 .rm-item{position:relative;padding-top:30px;opacity:0}
-.roadmap.in .rm-item{opacity:1;animation:rvUp .75s var(--ease) backwards;animation-delay:var(--d,0ms)}
+.roadmap.in .rm-item{opacity:1}
 .rm-item::before{content:'';position:absolute;left:0;top:1px;width:14px;height:14px;border-radius:50%;background:#fff;border:2.5px solid var(--dc,var(--blue));z-index:1}
 .rm-date{font-size:13.5px;font-weight:700;letter-spacing:.01em;color:var(--dc,var(--blue));font-variant-numeric:tabular-nums}
 .rm-item h3{margin:6px 0 0;font-size:17px;font-weight:600;letter-spacing:-.01em;line-height:1.35}
 .rm-item p{margin:4px 0 0;font-size:13px;line-height:1.5;color:var(--sub)}
+/* 链路延伸 → 节点逐站浮现（由 JS 驱动；无 JS / 减弱动态时保持静态全显） */
+.roadmap.rm-anim .rm-base i{clip-path:inset(0 100% 0 0)}
+.roadmap.rm-anim .rm-item::before{opacity:0}
+.roadmap.rm-anim .rm-item::after{content:'';position:absolute;left:0;top:1px;width:14px;height:14px;border-radius:50%;border:2px solid var(--dc,var(--blue));opacity:0;pointer-events:none}
+.roadmap.rm-anim .rm-item .rm-date,.roadmap.rm-anim .rm-item h3,.roadmap.rm-anim .rm-item p{opacity:0;transform:translateY(18px);position:relative;will-change:transform,opacity}
+.roadmap.rm-anim .rm-item.hit::before{animation:rmPop .62s cubic-bezier(.22,1,.36,1) both}
+.roadmap.rm-anim .rm-item.hit::after{animation:rmRing 1s cubic-bezier(.2,.7,.3,1) both}
+.roadmap.rm-anim .rm-item.hit .rm-date,.roadmap.rm-anim .rm-item.hit h3,.roadmap.rm-anim .rm-item.hit p{opacity:1;transform:none;transition:opacity .72s var(--ease),transform .8s cubic-bezier(.22,1,.36,1)}
+.roadmap.rm-anim .rm-item.hit .rm-date{transition-delay:.04s}
+.roadmap.rm-anim .rm-item.hit h3{transition-delay:.13s}
+.roadmap.rm-anim .rm-item.hit p{transition-delay:.22s}
+@keyframes rmPop{0%{opacity:0;transform:scale(.25);box-shadow:inset 0 0 0 0 var(--dc,var(--blue)),0 0 0 0 var(--dc,var(--blue));filter:drop-shadow(0 0 0 var(--dc,var(--blue)))}55%{opacity:1;transform:scale(1.32);box-shadow:inset 0 0 0 4px var(--dc,var(--blue)),0 0 0 6px rgba(255,255,255,0);filter:drop-shadow(0 0 10px var(--dc,var(--blue)))}100%{opacity:1;transform:scale(1);box-shadow:inset 0 0 0 3px var(--dc,var(--blue)),0 0 0 0 rgba(255,255,255,0);filter:drop-shadow(0 0 4px var(--dc,var(--blue)))}}
+@keyframes rmRing{0%{opacity:.7;transform:scale(.7)}100%{opacity:0;transform:scale(3.1)}}
 .next{display:grid;grid-template-columns:1fr 1.35fr;gap:40px;margin-top:56px;padding:36px 40px;border-radius:28px;background:var(--bg2);text-align:left;opacity:0}
-.roadmap.in .next{opacity:1;animation:rvUp .8s var(--ease) backwards;animation-delay:.25s}
+.roadmap.in .next{opacity:1;animation:rvUp .8s var(--ease) backwards;animation-delay:.85s}
 .next h3{margin:10px 0 0;font-size:clamp(24px,2.2vw,32px);font-weight:700;letter-spacing:-.03em;line-height:1.2}
 .nrows{display:flex;flex-direction:column}
 .nrow{display:flex;gap:16px;padding:16px 0;border-top:1px solid var(--line)}
@@ -562,7 +577,7 @@ body.locked{overflow:hidden}
   /* roadmap */
   .roadmap{padding:70px 0}
   .rm-track{grid-template-columns:1fr;gap:0;margin-top:34px;padding-left:4px}
-  .rm-track::before{content:'';position:absolute;left:10px;top:10px;bottom:14px;width:1.5px;background:linear-gradient(180deg,var(--blue),var(--indigo) 40%,var(--teal) 75%,var(--amber));border-radius:2px}
+  .rm-track::before{content:'';position:absolute;left:10px;top:10px;bottom:14px;width:1.5px;background:linear-gradient(180deg,var(--blue),var(--indigo) 38%,var(--teal) 68%,var(--amber) 82%,var(--green) 93%,var(--red));border-radius:2px;clip-path:inset(0 0 calc((1 - var(--rmp,1))*100%) 0)}
   .rm-item{padding:0 0 26px 30px}
   .rm-item:last-child{padding-bottom:0}
   .rm-item::before{left:0;top:4px}
@@ -1172,7 +1187,7 @@ body.locked{overflow:hidden}
     <h2 class="sec-h">持续迭代，<br class="mbr">留下每一步。</h2>
     <p class="sec-sub">从研究仓库到工程化工作区，<br class="mbr">五个月，六次交接。</p>
     <div class="rm-track">
-      <div class="rm-base"><i></i></div>
+      <div class="rm-base"><i></i><b></b></div>
       <div class="rm-item" style="--dc:var(--blue);--d:0ms">
         <div class="rm-date">2026.07.07</div>
         <h3>研究仓库建立</h3>
@@ -1630,9 +1645,9 @@ if('IntersectionObserver' in window){
   var linksIntro=$$('a',intro), linksFin=$$('a',fin);
   var active=false, W=0, H=0, dpr=1;
   var tBase={x:0,y:0,w:0,h:0}, gBase=[], sigBase=null, gInk=[];
-  var sEnd=0.48, hyEnd=-26, introTop=300, winTop=190, finTop=700, baseY=180, winDy0=300, winS0=0.84, initF=96;
-  var P=[], SPK=[], noise=[];
-  var cur={hp:-1,pb:0,pc:0,pw:0,pf:0,curveA:1,dustA:1,sparkA:1,reveal:0,s:1,ty:0};
+  var sEnd=0.48, hyEnd=-26, introTop=300, winTop=190, finTop=700, baseY=180, winDy0=300, winS0=0.84, initF=96, lineYEnd=36;
+  var P=[], SPK=[], noise=[], STR=[], NZD=[], MOT=[];
+  var cur={hp:-1,pb:0,pc:0,pw:0,pf:0,curveA:1,dustA:1,sparkA:1,reveal:0,s:1,ty:0,lineY:180,wv:1,sigA:0,nzA:0,moteA:0};
   var raf=0, running=false, inView=true, t0=performance.now();
   var sf=0, autoP=0, autoStart=0, autoDone=false, AUTO_MS=6200, dirty=true;
   var cue=$('#heroCue',hero);
@@ -1656,13 +1671,19 @@ if('IntersectionObserver' in window){
   function mapX(x,st){var cx=tBase.x+tBase.w/2;return cx+(x-cx)*st.s;}
   function mapY(y,st){return tBase.y+(y-tBase.y)*st.s+st.ty;}
   function mapRect(b,st){return {x:mapX(b.x,st),y:mapY(b.y,st),w:b.w*st.s,h:b.h*st.s};}
-  function curveY(u,pb){
-    var idx=Math.min(noise.length-1,Math.floor(clamp(u,0,1)*(noise.length-1)));
+  function curveY(u,st){
+    var pb=st.pb, idx=Math.min(noise.length-1,Math.floor(clamp(u,0,1)*(noise.length-1)));
     var k=smooth(clamp((u-0.06)/0.50,0,1));
     k=clamp(k+pb*2.2,0,1);
-    var jag=noise[idx]*15*(1-k);
-    var wave=Math.sin(u*Math.PI*5.2+0.55)*4.6+Math.sin(u*Math.PI*11.4+0.3)*1.5;
-    return baseY+jag+wave*k;
+    var wv=st.wv===undefined?1:st.wv, ly=st.lineY===undefined?baseY:st.lineY;
+    var jag=noise[idx]*15*(1-k)*wv;
+    var wave=(Math.sin(u*Math.PI*5.2+0.55)*4.6+Math.sin(u*Math.PI*11.4+0.3)*1.5)*k*wv;
+    return ly+jag+wave;
+  }
+  function sigRGB(u){
+    u=clamp(u,0,1);
+    if(u<0.5){ var k=u/0.5; return [Math.round(mix(56,0,k)),Math.round(mix(132,113,k)),Math.round(mix(255,227,k))]; }
+    var k2=(u-0.5)/0.5; return [Math.round(mix(0,10,k2)),Math.round(mix(113,154,k2)),Math.round(mix(227,148,k2))];
   }
   function inkRect(gi,st){
     var b=gBase[gi], r=mapRect(b,st), ik=gInk[gi]||{w:.86,h:.86};
@@ -1710,6 +1731,19 @@ if('IntersectionObserver' in window){
       var rc=rnd();
       SPK.push({nx:0.05+rnd()*0.92,ny:-0.05+rnd()*0.28,spd:0.16+rnd()*0.17,ph:rnd(),rise:42+rnd()*54,w:1.6+rnd()*1.3,len:4+rnd()*7,a:0.35+rnd()*0.5,css:rc<0.45?'rgb(0,113,227)':(rc<0.82?'rgb(10,154,148)':'rgb(94,92,230)')});
     }
+    /* 信号阶段的常驻粒子：沿波形线奔跑的粒子流 / 噪声余尘 / 信号微粒 */
+    STR=[]; NZD=[]; MOT=[];
+    for(var q1=0;q1<52;q1++){
+      var k1=rnd(); var kd=k1<0.60?0:(k1<0.85?1:2);
+      STR.push({u0:rnd(),sp:0.022+rnd()*0.052,sz:kd===2?(2.1+rnd()*0.9):(0.9+rnd()*1.3),kind:kd,a:kd===2?(0.7+rnd()*0.3):(0.32+rnd()*0.5),off:rnd()*2-1,ph:rnd()*6.2832,tw:0.7+rnd()*1.7,len:5+rnd()*7});
+    }
+    for(var q2=0;q2<30;q2++){
+      NZD.push({g:rnd()<0.5?0:1,nx:0.04+rnd()*0.92,ny:0.06+rnd()*0.88,sz:0.8+rnd()*1.4,kind:rnd()<0.76?0:1,rise:16+rnd()*36,sway:2+rnd()*5,sp:0.15+rnd()*0.17,ph:rnd(),a:0.16+rnd()*0.3,len:3+rnd()*4});
+    }
+    for(var q3=0;q3<26;q3++){
+      var c3=rnd(); var cc=c3<0.46?0:(c3<0.84?1:2);
+      MOT.push({nx:0.04+rnd()*0.92,ny:0.12+rnd()*0.86,rise:22+rnd()*46,sway:2.2+rnd()*5,sp:0.15+rnd()*0.2,ph:rnd(),a:0.4+rnd()*0.42,sz:1.05+rnd()*1.55,kind:rnd()<0.72?0:1,len:5+rnd()*7,col:cc,tw:0.7+rnd()*1.4});
+    }
   }
   function autoPhase(t){
     var lead=smooth(clamp((t-0.16)/0.62,0,1)), tail=smooth(clamp((t-0.78)/0.22,0,1));
@@ -1718,11 +1752,10 @@ if('IntersectionObserver' in window){
   function combinedP(){ return autoP+sf*(1-autoP); }
   function needLoop(){
     if(!active||!inView||cur.hp<0) return false;
-    if(autoScrolling) return cur.hp<0.575;
-    if(cur.hp>=0.575) return false;
-    if(!autoDone) return sf<=0.002||dirty;
-    if(autoScrollArmed&&!autoScrollStarted&&!autoScrollDone) return true;
-    return sf>0.0005||dirty;
+    if(autoScrolling) return true;
+    if(autoDone) return true;          /* 自动播放结束后：停留、手动下滑、终态都保持粒子循环 */
+    if(cur.hp>=0.36) return true;      /* 接近/进入信号阶段：波形线与粒子常驻 */
+    return sf<=0.002||dirty;
   }
   function ensureLoop(){
     var need=needLoop();
@@ -1795,7 +1828,7 @@ if('IntersectionObserver' in window){
     fctx.clearRect(0,0,W,H);
     var reveal=st.reveal;
     if(reveal<=0.002||st.curveA<=0.004) return;
-    var x0=W*0.035, x1=W*0.965, cy=baseY;
+    var x0=W*0.035, x1=W*0.965;
     var endX=x0+(x1-x0)*reveal;
     var steps=Math.max(90,Math.floor((x1-x0)/5));
     var g=fctx.createLinearGradient(x0,0,x1,0);
@@ -1807,20 +1840,27 @@ if('IntersectionObserver' in window){
     fctx.globalAlpha=st.curveA;
     fctx.lineWidth=1.7; fctx.lineJoin='round'; fctx.lineCap='round'; fctx.strokeStyle=g;
     fctx.beginPath();
-    var lastX=x0,lastY=cy,s,u,x,y;
+    var lastX=x0,lastY=st.lineY,s,u,x,y;
     for(s=0;s<=steps;s++){
       u=s/steps; x=x0+(x1-x0)*u; if(x>endX) x=endX;
-      y=curveY(u,st.pb);
+      y=curveY(u,st);
       if(s===0) fctx.moveTo(x,y); else fctx.lineTo(x,y);
       lastX=x; lastY=y;
       if(x>=endX-0.01) break;
     }
     fctx.stroke();
     if(reveal>0.02){
-      var rg=fctx.createRadialGradient(lastX,lastY,0,lastX,lastY,18);
-      rg.addColorStop(0,'rgba(10,154,148,.6)'); rg.addColorStop(1,'rgba(10,154,148,0)');
-      fctx.fillStyle=rg; fctx.beginPath(); fctx.arc(lastX,lastY,18,0,6.2832); fctx.fill();
-      fctx.fillStyle='#0a9a94'; fctx.beginPath(); fctx.arc(lastX,lastY,3,0,6.2832); fctx.fill();
+      var pu=0.5+0.5*Math.sin(t*2.2);
+      var hr=15+pu*5;
+      var rg=fctx.createRadialGradient(lastX,lastY,0,lastX,lastY,hr);
+      rg.addColorStop(0,'rgba(10,154,148,'+(0.44+pu*0.24).toFixed(3)+')'); rg.addColorStop(1,'rgba(10,154,148,0)');
+      fctx.fillStyle=rg; fctx.beginPath(); fctx.arc(lastX,lastY,hr,0,6.2832); fctx.fill();
+      var rk=(t*0.5)%1;
+      fctx.strokeStyle='rgba(10,154,148,'+((1-rk)*0.4).toFixed(3)+')';
+      fctx.lineWidth=1.2;
+      fctx.beginPath(); fctx.arc(lastX,lastY,3.4+rk*16,0,6.2832); fctx.stroke();
+      fctx.fillStyle='#0a9a94'; fctx.beginPath(); fctx.arc(lastX,lastY,3.2,0,6.2832); fctx.fill();
+      fctx.fillStyle='#fff'; fctx.beginPath(); fctx.arc(lastX,lastY,1.2,0,6.2832); fctx.fill();
     }
     fctx.restore();
   }
@@ -1834,10 +1874,89 @@ if('IntersectionObserver' in window){
     c.arcTo(x,y,x+w,y,r);
     c.closePath();
   }
+  function drawStream(t,st){
+    var x0=W*0.035, x1=W*0.965, span=x1-x0, A=st.sigA*st.dustA, i;
+    for(i=0;i<STR.length;i++){
+      var p=STR[i];
+      var u=((p.u0+t*p.sp)%1+1)%1;
+      var edge=smooth(clamp(u/0.05,0,1))*smooth(clamp((1-u)/0.08,0,1));
+      if(edge<=0.02) continue;
+      var x=x0+span*u, y=curveY(u,st), c=sigRGB(u), col='rgb('+c[0]+','+c[1]+','+c[2]+')';
+      if(p.kind===0){
+        var tw=0.68+0.32*Math.sin(t*p.tw*2+p.ph);
+        var py=y+p.off*1.2+Math.sin(t*1.3+p.ph)*0.9;
+        var al=p.a*tw*A*edge;
+        if(al<=0.014) continue;
+        dctx.globalAlpha=al; dctx.fillStyle=col;
+        dctx.beginPath(); dctx.arc(x,py,p.sz,0,6.2832); dctx.fill();
+      } else if(p.kind===1){
+        var tw2=0.4+0.6*Math.abs(Math.sin(t*p.tw+p.ph));
+        var dir=p.off>=0?1:-1;
+        var hh=p.len*(0.55+0.45*tw2);
+        var tyy=dir>0? y+5+p.off*2.4 : y-5+p.off*2.4-hh;
+        var al2=p.a*tw2*A*edge*0.8;
+        if(al2<=0.014) continue;
+        dctx.globalAlpha=al2; dctx.fillStyle=col;
+        dctx.beginPath();
+        if(dctx.roundRect) dctx.roundRect(x-p.sz*0.5-0.3,tyy,p.sz+0.6,hh,(p.sz+0.6)/2); else dctx.rect(x-p.sz*0.5-0.3,tyy,p.sz+0.6,hh);
+        dctx.fill();
+      } else {
+        var al3=p.a*A*edge;
+        if(al3<=0.014) continue;
+        var hx=x, hy=y+Math.sin(t*1.1+p.ph)*0.8;
+        var hg=dctx.createRadialGradient(hx,hy,0,hx,hy,p.sz*6);
+        hg.addColorStop(0,'rgba('+c[0]+','+c[1]+','+c[2]+','+(0.4*al3).toFixed(3)+')');
+        hg.addColorStop(1,'rgba('+c[0]+','+c[1]+','+c[2]+',0)');
+        dctx.globalAlpha=1; dctx.fillStyle=hg;
+        dctx.beginPath(); dctx.arc(hx,hy,p.sz*6,0,6.2832); dctx.fill();
+        dctx.globalAlpha=al3; dctx.fillStyle=col;
+        dctx.beginPath(); dctx.arc(hx,hy,p.sz,0,6.2832); dctx.fill();
+        dctx.globalAlpha=Math.min(1,al3*1.1); dctx.fillStyle='#fff';
+        dctx.beginPath(); dctx.arc(hx,hy,p.sz*0.42,0,6.2832); dctx.fill();
+      }
+    }
+    dctx.globalAlpha=1;
+  }
+  function drawNoiseDust(t,st){
+    var A=st.nzA*st.dustA, i;
+    for(i=0;i<NZD.length;i++){
+      var q=NZD[i], r=inkRect(q.g,st);
+      var lt=((t*q.sp+q.ph)%1+1)%1;
+      var fIn=smooth(clamp(lt/0.16,0,1)), fOut=1-smooth(clamp((lt-0.42)/0.58,0,1));
+      var al=q.a*A*fIn*fOut;
+      if(al<=0.012) continue;
+      var sc=st.s;
+      var x=r.x+q.nx*r.w + Math.sin(lt*5.2+q.ph*6.2832)*q.sway*sc + Math.sin(t*6.3+q.ph*37)*1.1*sc;
+      var y=r.y+q.ny*r.h - lt*q.rise*sc*0.6 + Math.cos(t*2.1+q.ph*20)*1.0*sc;
+      dctx.globalAlpha=al; dctx.fillStyle='rgb(134,134,139)';
+      if(q.kind===0){ dctx.beginPath(); dctx.arc(x,y,q.sz,0,6.2832); dctx.fill(); }
+      else { dctx.fillRect(x-q.sz*0.45,y-q.len*0.5,Math.max(1,q.sz*0.9),q.len); }
+    }
+    dctx.globalAlpha=1;
+  }
+  function drawSignalMotes(t,st){
+    var sr=mapRect(sigBase,st), A=st.moteA*st.dustA, sc=st.s, rk=mix(1,0.56,st.pc), i;
+    for(i=0;i<MOT.length;i++){
+      var q=MOT[i];
+      var lt=((t*q.sp+q.ph)%1+1)%1;
+      var fIn=smooth(clamp(lt/0.14,0,1)), fOut=1-smooth(clamp((lt-0.36)/0.64,0,1));
+      var tw=0.72+0.28*Math.sin(t*q.tw*2+q.ph*5);
+      var al=q.a*A*fIn*fOut*tw;
+      if(al<=0.012) continue;
+      var x=sr.x+sr.w*q.nx + Math.sin(lt*4+q.ph*6.2832)*q.sway*sc*0.85 + Math.sin(t*1.6+q.ph*11)*1.5*sc;
+      var y=sr.y+sr.h*q.ny - lt*q.rise*sc*rk;
+      var col=q.col===0?'rgb(0,120,235)':(q.col===1?'rgb(10,160,152)':'rgb(86,120,255)');
+      dctx.globalAlpha=al; dctx.fillStyle=col;
+      if(q.kind===0){ dctx.beginPath(); dctx.arc(x,y,q.sz*(0.8+0.3*sc),0,6.2832); dctx.fill(); }
+      else { var w=q.sz*0.9, h=q.len*(0.55+0.45*Math.sin(lt*Math.PI)); pill(dctx,x-w/2,y-h/2,w,h); dctx.fill(); }
+    }
+    dctx.globalAlpha=1;
+  }
   function drawDust(t,st){
     if(!dctx||W<10) return;
     dctx.clearRect(0,0,W,H);
     var i;
+    /* A. 噪声粒子：字形上的噪点 → 被波形线收束（开场与自播放阶段） */
     if(st.hp<0.425&&st.dustA>0.01){
       var inkR=[];
       for(i=0;i<gBase.length;i++) inkR.push(inkRect(i,st));
@@ -1859,7 +1978,7 @@ if('IntersectionObserver' in window){
           if(local>=1) continue;
           var e=easeC(local), om=1-e;
           var cu=clamp(p.u+0.015*Math.sin(p.ph+t*0.9),0,1);
-          var bx=W*0.035+W*0.93*cu, by=curveY(cu,st.pb);
+          var bx=W*0.035+W*0.93*cu, by=curveY(cu,st);
           var cx=(px+bx)/2, cyy=Math.min(py,by)-p.arc;
           px=om*om*px+2*om*e*cx+e*e*bx;
           py=om*om*py+2*om*e*cyy+e*e*by;
@@ -1891,6 +2010,12 @@ if('IntersectionObserver' in window){
         }
       }
     }
+    /* B. 信号流：沿波形线奔跑的粒子（收束之后常驻，交接态与终态都在） */
+    if(st.sigA>0.012&&st.reveal>0.35) drawStream(t,st);
+    /* C. 噪声余尘：从“噪声”二字浮起的灰色微尘（交接态最明显，终态减淡保留） */
+    if(st.nzA>0.012) drawNoiseDust(t,st);
+    /* D. 信号微粒：从“信号”二字升起的蓝青微光（交接态与终态都在） */
+    if(st.moteA>0.012&&sigBase) drawSignalMotes(t,st);
     dctx.globalAlpha=1;
   }
   function setProgress(p){
@@ -1902,10 +2027,15 @@ if('IntersectionObserver' in window){
     var pf=smooth(clamp((p-0.82)/0.13,0,1));
     var s=mix(1,sEnd,pc), ty=mix(0,hyEnd,pc);
     cur.pb=pb; cur.pc=pc; cur.pw=pw; cur.pf=pf; cur.s=s; cur.ty=ty;
-    cur.curveA=1-smooth(clamp((p-0.44)/0.12,0,1));
+    cur.curveA=1;
     cur.dustA=1;
     cur.sparkA=1-pb;
-    if(p>=0.575&&W>0){fctx.clearRect(0,0,W,H);dctx.clearRect(0,0,W,H);}
+    /* 信号阶段：波形线随标题一起上移收拢，粒子流 / 噪声余尘 / 信号微粒常驻 */
+    cur.lineY=mix(baseY,lineYEnd,pc);
+    cur.wv=mix(1,0.62,pc);
+    cur.sigA=smooth(clamp((pb-0.42)/0.58,0,1));
+    cur.moteA=smooth(clamp((pb-0.35)/0.5,0,1));
+    cur.nzA=cur.sigA*(1-0.55*smooth(clamp((pc-0.5)/0.5,0,1)));
     var wo=smooth(clamp(pw/0.22,0,1));
     var cueOn=(autoDone&&!autoScrolling&&!(autoScrollArmed&&!autoScrollStarted&&!autoScrollDone))?1-smooth(clamp(sf/0.05,0,1)):0;
     var hs=hero.style;
@@ -1987,6 +2117,7 @@ if('IntersectionObserver' in window){
     winTop=endTop+titleH*sEnd+H*0.034;
     finTop=winTop+win.offsetHeight+H*0.028;
     baseY=Math.max(44,copyT-32);
+    lineYEnd=Math.max(24,endTop-16);
     winDy0=H-winTop+48; winS0=0.84;
     hero.style.setProperty('--introTop',introTop.toFixed(1)+'px');
     hero.style.setProperty('--winTop',winTop.toFixed(1)+'px');
@@ -2488,6 +2619,146 @@ var booted=false;
 function once(){ if(booted) return; booted=true; boot(); }
 if(doc.fonts&&doc.fonts.ready&&doc.fonts.ready.then){ doc.fonts.ready.then(once); setTimeout(once,700); }
 else boot();
+})();
+</script>
+
+<script>
+/* ---------- roadmap: 链路延伸，节点逐站浮现 ---------- */
+(function(){
+'use strict';
+var doc=document;
+var sec=doc.getElementById('roadmap'); if(!sec) return;
+var track=sec.querySelector('.rm-track'); if(!track) return;
+var items=Array.prototype.slice.call(track.querySelectorAll('.rm-item')); if(!items.length) return;
+var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)');
+if(reduce&&reduce.matches) return;
+var mqM=window.matchMedia('(max-width: 767px)');
+var base=track.querySelector('.rm-base'), fill=base?base.querySelector('i'):null, head=base?base.querySelector('b'):null;
+var N=items.length, D=1900;
+var mode='h', T=[], P=[], FR=[], cols=[], baseW=1;
+var started=false, done=false, raf=0, t0=0, nextIdx=0;
+function clamp01(v){ return Math.max(0,Math.min(1,v)); }
+function rgbOf(str){ var m=String(str).match(/(\d+)[,\s]+(\d+)[,\s]+(\d+)/); return m?[+m[1],+m[2],+m[3]]:[0,113,227]; }
+function lerpC(a,b,k){ return [Math.round(a[0]+(b[0]-a[0])*k),Math.round(a[1]+(b[1]-a[1])*k),Math.round(a[2]+(b[2]-a[2])*k)]; }
+function cssC(c,a){ return a===undefined?'rgb('+c[0]+','+c[1]+','+c[2]+')':'rgba('+c[0]+','+c[1]+','+c[2]+','+a+')'; }
+function shown(el){ return !!(el&&el.getClientRects().length&&getComputedStyle(el).display!=='none'); }
+
+function prepare(){
+  var i, fr=[], step=0.62/Math.max(1,N-1);
+  cols=[];
+  for(i=0;i<N;i++){
+    var d=items[i].querySelector('.rm-date');
+    cols.push(rgbOf(d?getComputedStyle(d).color:'rgb(0,113,227)'));
+  }
+  if(shown(base)){
+    mode='h';
+    baseW=Math.max(1,base.clientWidth||track.clientWidth);
+    for(i=0;i<N;i++) fr.push(Math.min(0.995,(items[i].offsetLeft+7)/baseW));
+    if(fill){
+      var stops=[];
+      for(i=0;i<N;i++) stops.push(cssC(cols[i])+' '+(fr[i]*100).toFixed(2)+'%');
+      fill.style.background='linear-gradient(90deg,'+stops.join(',')+')';
+    }
+  } else if(mqM.matches){
+    mode='v';
+    var lineLen=Math.max(1,(track.offsetHeight||1)-24);
+    for(i=0;i<N;i++) fr.push(clamp01((items[i].offsetTop+11-10)/lineLen));
+  } else {
+    mode='n';
+    for(i=0;i<N;i++) fr.push(Math.min(0.995,0.09+i*step));
+  }
+  FR=fr;
+  /* 时间关键点：每 ~0.124 个周期点亮一站，最后一段把链路送到右端 */
+  T=[0]; P=[0];
+  for(i=0;i<N;i++){ T.push(0.12+i*step); P.push(fr[i]); }
+  T.push(0.92); P.push(1);
+  if(mode==='n'){ for(i=0;i<P.length;i++) P[i]=T[i]; }
+  track.style.setProperty('--rmp','0');
+  if(fill) fill.style.clipPath='inset(0 100% 0 0)';
+  if(head) head.style.opacity='0';
+}
+function posAt(t){
+  for(var k=0;k<T.length-1;k++){
+    if(t<=T[k+1]){ var a=(t-T[k])/(T[k+1]-T[k]); return P[k]+(P[k+1]-P[k])*a; }
+  }
+  return 1;
+}
+function colAt(r){
+  if(r<=FR[0]) return cols[0];
+  for(var k=0;k<N-1;k++){
+    if(r<=FR[k+1]){ var span=FR[k+1]-FR[k]; var a=span>0.0001?(r-FR[k])/span:1; return lerpC(cols[k],cols[k+1],clamp01(a)); }
+  }
+  return cols[N-1];
+}
+function apply(tt,r){
+  while(nextIdx<N&&tt>=T[nextIdx+1]){ items[nextIdx].classList.add('hit'); nextIdx++; }
+  if(fill) fill.style.clipPath='inset(0 '+((1-r)*100).toFixed(2)+'% 0 0)';
+  if(mode==='v'){ track.style.setProperty('--rmp',r.toFixed(4)); }
+  if(mode==='h'&&head){
+    var col=colAt(r);
+    head.style.transform='translate3d('+(r*baseW).toFixed(1)+'px,0,0)';
+    head.style.background=cssC(col);
+    head.style.boxShadow='0 0 0 3px '+cssC(col,.16)+', 0 0 16px 4px '+cssC(col,.58);
+    head.style.opacity=(tt>=1?'0':'1');
+  }
+}
+function finish(){
+  for(var i=nextIdx;i<N;i++) items[i].classList.add('hit');
+  nextIdx=N;
+  if(fill) fill.style.clipPath='inset(0 0% 0 0)';
+  track.style.setProperty('--rmp','1');
+  if(head) head.style.opacity='0';
+  done=true; started=true;
+  sec.classList.add('rm-done');
+}
+function frame(ts){
+  raf=0;
+  if(!started||done) return;
+  var tt=(ts-t0)/D; if(tt<0) tt=0;
+  if(tt>=1){ apply(1,1); finish(); return; }
+  apply(tt,posAt(tt));
+  raf=requestAnimationFrame(frame);
+}
+function start(){
+  if(started) return;
+  started=true; t0=performance.now();
+  raf=requestAnimationFrame(frame);
+}
+sec.classList.add('rm-anim');
+prepare();
+if('IntersectionObserver' in window){
+  var io=new IntersectionObserver(function(en){
+    if(en[0].isIntersecting){ io.disconnect(); start(); }
+  },{threshold:0.22,rootMargin:'0px 0px -6% 0px'});
+  io.observe(track);
+} else { start(); }
+var rzt=null;
+window.addEventListener('resize',function(){
+  if(rzt) clearTimeout(rzt);
+  rzt=setTimeout(function(){
+    if(reduce&&reduce.matches) return;
+    if(!started){ prepare(); return; }
+    if(done){ prepare(); apply(1,1); return; }
+    for(var i=0;i<N;i++) items[i].classList.remove('hit');
+    nextIdx=0; prepare(); t0=performance.now(); if(!raf) raf=requestAnimationFrame(frame);
+  },160);
+});
+if(reduce&&reduce.addEventListener){
+  reduce.addEventListener('change',function(){
+    if(!reduce.matches) return;
+    if(raf) cancelAnimationFrame(raf); raf=0; done=true; started=true;
+    for(var i=0;i<N;i++) items[i].classList.add('hit');
+    if(fill) fill.style.clipPath='inset(0 0% 0 0)';
+    track.style.setProperty('--rmp','1');
+    if(head) head.style.opacity='0';
+  });
+}
+if(doc.fonts&&doc.fonts.ready&&doc.fonts.ready.then){
+  doc.fonts.ready.then(function(){
+    if(reduce&&reduce.matches) return;
+    if(!started){ prepare(); }
+  });
+}
 })();
 </script>
 </body>
