@@ -1649,9 +1649,9 @@ if('IntersectionObserver' in window){
   var P=[], SPK=[], noise=[], STR=[], NZD=[], MOT=[];
   var cur={hp:-1,pb:0,pc:0,pw:0,pf:0,curveA:1,dustA:1,sparkA:1,reveal:0,s:1,ty:0,lineY:180,wv:1,sigA:0,nzA:0,moteA:0};
   var raf=0, running=false, inView=true, t0=performance.now();
-  var sf=0, autoP=0, autoStart=0, autoDone=false, AUTO_MS=6200, dirty=true;
+  var sf=0, autoP=0, autoStart=0, autoDone=false, AUTO_MS=2000, AUTO_EPS=0.004, dirty=true;
   var cue=$('#heroCue',hero);
-  var startAtTop=(window.scrollY||window.pageYOffset||0)<6 && !location.hash;
+  var startAtTop=(window.scrollY||window.pageYOffset||0)<8 && !location.hash;
   var autoScrollArmed=false, autoScrolling=false, autoScrollStarted=false, autoScrollDone=false, asRaf=0, asT0=0, asFrom=0, asTo=0;
   var AUTO_SCROLL_MS=2300, AUTO_HOLD_MS=420, autoDoneAt=0;
   var mouse={x:-9999,y:-9999,on:false,e:0};
@@ -1755,7 +1755,7 @@ if('IntersectionObserver' in window){
     if(autoScrolling) return true;
     if(autoDone) return true;          /* 自动播放结束后：停留、手动下滑、终态都保持粒子循环 */
     if(cur.hp>=0.36) return true;      /* 接近/进入信号阶段：波形线与粒子常驻 */
-    return sf<=0.002||dirty;
+    return sf<=AUTO_EPS||dirty;
   }
   function ensureLoop(){
     var need=needLoop();
@@ -1768,9 +1768,9 @@ if('IntersectionObserver' in window){
   function tick(ts){
     if(!running) return;
     var t=(ts-t0)/1000;
-    if(cur.reveal<1) cur.reveal=easeO(clamp((ts-t0-260)/1900,0,1));
+    if(cur.reveal<1) cur.reveal=easeO(clamp((ts-t0-260)/1500,0,1));
     if(!autoDone&&inView){
-      if(sf<=0.002){
+      if(sf<=AUTO_EPS){
         if(!autoStart) autoStart=ts;
         var at=clamp((ts-autoStart)/AUTO_MS,0,1);
         autoP=autoPhase(at);
@@ -1778,7 +1778,7 @@ if('IntersectionObserver' in window){
       }
       setProgress(combinedP());
     } else if(autoDone&&inView&&autoScrollArmed&&!autoScrollStarted&&!autoScrollDone){
-      if(ts-autoDoneAt>=AUTO_HOLD_MS&&sf<=0.002) startAutoScroll();
+      if(ts-autoDoneAt>=AUTO_HOLD_MS&&sf<=AUTO_EPS) startAutoScroll();
     }
     mouse.e*=0.94;
     drawCurve(t,cur);
@@ -1875,7 +1875,7 @@ if('IntersectionObserver' in window){
     c.closePath();
   }
   function drawStream(t,st){
-    var x0=W*0.035, x1=W*0.965, span=x1-x0, A=st.sigA*st.dustA, i;
+    var x0=W*0.035, x1=W*0.965, span=x1-x0, A=st.sigA*st.dustA*st.curveA, i;
     for(i=0;i<STR.length;i++){
       var p=STR[i];
       var u=((p.u0+t*p.sp)%1+1)%1;
@@ -2011,7 +2011,7 @@ if('IntersectionObserver' in window){
       }
     }
     /* B. 信号流：沿波形线奔跑的粒子（收束之后常驻，交接态与终态都在） */
-    if(st.sigA>0.012&&st.reveal>0.35) drawStream(t,st);
+    if(st.sigA>0.012&&st.reveal>0.35&&st.curveA>0.004) drawStream(t,st);
     /* C. 噪声余尘：从“噪声”二字浮起的灰色微尘（交接态最明显，终态减淡保留） */
     if(st.nzA>0.012) drawNoiseDust(t,st);
     /* D. 信号微粒：从“信号”二字升起的蓝青微光（交接态与终态都在） */
@@ -2027,7 +2027,7 @@ if('IntersectionObserver' in window){
     var pf=smooth(clamp((p-0.82)/0.13,0,1));
     var s=mix(1,sEnd,pc), ty=mix(0,hyEnd,pc);
     cur.pb=pb; cur.pc=pc; cur.pw=pw; cur.pf=pf; cur.s=s; cur.ty=ty;
-    cur.curveA=1;
+    cur.curveA=1-smooth(clamp((p-0.88)/0.10,0,1)); /* 收尾落位后波形线淡出：终态不显示，回滑时重新出现 */
     cur.dustA=1;
     cur.sparkA=1-pb;
     /* 信号阶段：波形线随标题一起上移收拢，粒子流 / 噪声余尘 / 信号微粒常驻 */
@@ -2726,12 +2726,24 @@ function start(){
 }
 sec.classList.add('rm-anim');
 prepare();
+function inViewNow(){
+  var r=track.getBoundingClientRect(), vh=window.innerHeight||doc.documentElement.clientHeight||0;
+  return r.top < vh*0.94 && r.bottom > 0;
+}
+var io=null;
+function kick(){
+  if(started) return;
+  if(io){ try{ io.disconnect(); }catch(err){} io=null; }
+  start();
+}
 if('IntersectionObserver' in window){
-  var io=new IntersectionObserver(function(en){
-    if(en[0].isIntersecting){ io.disconnect(); start(); }
-  },{threshold:0.22,rootMargin:'0px 0px -6% 0px'});
+  io=new IntersectionObserver(function(en){
+    if(en[0].isIntersecting) kick();
+  },{threshold:0.12,rootMargin:'0px 0px -4% 0px'});
   io.observe(track);
-} else { start(); }
+}
+window.addEventListener('scroll',function(){ if(!started&&inViewNow()) kick(); },{passive:true});
+if(inViewNow()) kick();
 var rzt=null;
 window.addEventListener('resize',function(){
   if(rzt) clearTimeout(rzt);
