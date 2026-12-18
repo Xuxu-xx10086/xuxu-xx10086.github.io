@@ -253,6 +253,252 @@ body.locked{overflow:hidden}
 .chapter .chap-head{opacity:0;transform:translateY(22px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
 .chapter.in .chap-head{opacity:1;transform:none}
 
+/* ============ v9: 01–03 差异化版式（Apple 式） ============ */
+.v9h{opacity:0;transform:translateY(22px);transition:opacity .85s var(--ease),transform .85s var(--ease)}
+.chapter.in .v9h{opacity:1;transform:none}
+#research .pin-wrap{height:250vh}
+#evidence .pin-wrap{height:250vh}
+
+/* ---------- 01 数据采集：大标题 + Bento 指标卡 + 透视窗口 + 汇流线 ---------- */
+#data .pin.d-pin{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;padding:clamp(20px,3.4vh,34px) 64px 0;overflow:hidden}
+.d-head{width:100%;max-width:1240px;margin:0 auto;text-align:left}
+.d-head .chead{text-align:left}
+.d-h2{margin:8px 0 0;font-size:clamp(34px,4.6vw,66px);font-weight:700;letter-spacing:-.045em;line-height:1.05;color:var(--ink)}
+.d-h2 em{color:var(--acc)}
+.d-sub{margin:12px 0 0;max-width:780px;font-size:clamp(15px,1.28vw,18.5px);line-height:1.55;color:var(--sub)}
+.d-body{flex:1;min-height:0;width:100%;max-width:1240px;margin:clamp(16px,2.6vh,26px) auto 0;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(30px,4vw,56px);align-items:stretch}
+.d-left{display:flex;flex-direction:column;min-height:0}
+.d-tiles{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:14px}
+.dtile{position:relative;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;padding:18px 20px 17px;border-radius:22px;background:#fff;border:1px solid rgba(0,0,0,.05);box-shadow:0 10px 26px -18px rgba(0,0,0,.16);opacity:0;transform:translateY(22px);transition:opacity .7s var(--ease),transform .7s var(--ease),box-shadow .35s var(--ease)}
+#data.in .dtile{opacity:1;transform:none;transition-delay:calc(.10s + var(--d,0ms))}
+@media(hover:hover){.dtile:hover{transform:translateY(-3px);box-shadow:0 22px 42px -24px rgba(0,0,0,.24)}}
+.dt-ico{width:34px;height:34px;border-radius:10px;background:rgba(10,154,148,.1);color:var(--teal);display:flex;align-items:center;justify-content:center;flex:none}
+.dt-val{display:block;width:100%}
+.dtile b{display:flex;align-items:baseline;gap:4px;font-size:clamp(30px,3.05vw,42px);font-weight:700;letter-spacing:-.035em;line-height:1.05;font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap}
+.dtile b small{font-size:.42em;font-weight:600;color:var(--sub);letter-spacing:0}
+.dt-cap{display:block;font-size:13px;color:var(--sub);margin-top:4px;letter-spacing:.01em}
+.d-note{margin:12px 0 0;font-size:12.5px;color:var(--tert);letter-spacing:.01em;line-height:1.5}
+.dt-bars{display:flex;align-items:flex-end;gap:2.5px;height:16px}
+.dt-bars i{display:block;width:2.5px;height:6px;border-radius:2px;background:var(--teal);animation:dtBar 1s ease-in-out infinite alternate;animation-delay:calc(var(--k,0)*-0.22s)}
+@keyframes dtBar{from{height:5px;opacity:.38}to{height:16px;opacity:1}}
+.dt-live{position:relative;display:block;width:18px;height:18px}
+.dt-live::before{content:'';position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:var(--teal)}
+.dt-live::after{content:'';position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;border:1.5px solid var(--teal);animation:dtLive 2s ease-out infinite}
+@keyframes dtLive{0%{transform:scale(1);opacity:.85}100%{transform:scale(2.5);opacity:0}}
+.dt-ico.ok svg .dt-ck-c{stroke-dasharray:57;stroke-dashoffset:57;transition:stroke-dashoffset .8s var(--ease) .55s}
+.dt-ico.ok svg .dt-ck-p{stroke-dasharray:24;stroke-dashoffset:24;transition:stroke-dashoffset .5s var(--ease) 1.0s}
+#data.in .dt-ico.ok svg .dt-ck-c,#data.in .dt-ico.ok svg .dt-ck-p{stroke-dashoffset:0}
+.d-stage{position:relative;min-height:0;min-width:0}
+.d-flow{position:absolute;left:0;top:0;width:100%;height:100%;z-index:1;overflow:visible;pointer-events:none;opacity:0;transition:opacity .9s var(--ease) .45s}
+#data.in .d-flow{opacity:1}
+.d-flow path{fill:none;stroke:url(#dFlowGrad);stroke-linecap:round}
+.d-flow .d-fp{stroke-width:1.8;stroke-dasharray:1.4 7;animation:dFlowMove 1.35s linear infinite}
+@keyframes dFlowMove{to{stroke-dashoffset:-16.8}}
+.d-flow .d-fc{stroke-width:3.2;stroke-dasharray:6 94;stroke-dashoffset:100;opacity:.95;filter:drop-shadow(0 0 5px rgba(10,154,148,.6));animation:dFlowComet 2.1s linear infinite;animation-delay:calc(var(--k,0)*-0.5s)}
+@keyframes dFlowComet{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+.d-winwrap{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;perspective:1600px}
+.d-win3d{flex:1;min-height:0;display:flex;transform-origin:0% 50%;transform:rotateY(calc((1 - var(--p,0)) * -17deg)) translate3d(0,calc((1 - var(--p,0)) * 24px),0) scale(calc(.92 + var(--p,0)*.08));will-change:transform}
+.d-win3d .appwin{flex:1;min-height:0;width:100%;border-radius:22px 22px 0 0;border-bottom:0;opacity:0;transform:translate3d(0,34px,0);transition:opacity .85s var(--ease) .08s,transform .95s var(--ease) .08s;box-shadow:0 44px 90px -36px rgba(0,0,0,.3),0 18px 36px -20px rgba(0,0,0,.14)}
+#data.in .d-win3d .appwin{opacity:1;transform:none}
+.d-win3d .wshot{flex:1;min-height:0}
+.d-win3d .wshot img{will-change:transform}
+.d-badge{position:absolute;z-index:3;left:-24px;top:20px;display:inline-flex;align-items:center;gap:8px;padding:8px 14px 8px 12px;border-radius:980px;background:rgba(255,255,255,.84);-webkit-backdrop-filter:blur(14px) saturate(180%);backdrop-filter:blur(14px) saturate(180%);box-shadow:0 10px 26px -12px rgba(0,0,0,.28),0 0 0 1px rgba(0,0,0,.05);font-size:12.5px;font-weight:600;color:var(--ink);letter-spacing:.01em;white-space:nowrap;opacity:0;transform:translateY(-8px);transition:opacity .7s var(--ease) .6s,transform .7s var(--ease) .6s;pointer-events:none}
+#data.in .d-badge{opacity:1;transform:none}
+.d-badge i{position:relative;width:8px;height:8px;border-radius:50%;background:var(--teal);flex:none;animation:dBadge 2.1s ease-out infinite}
+@keyframes dBadge{0%{box-shadow:0 0 0 0 rgba(10,154,148,.45)}70%,100%{box-shadow:0 0 0 9px rgba(10,154,148,0)}}
+
+/* ---------- 02 研究与策略：分段控件 + 大数字展示 + 六因子配比 ---------- */
+#research .pin.r-pin{display:flex;flex-direction:column;align-items:center;padding:clamp(18px,3vh,30px) 48px 0;overflow:hidden}
+.r-head{text-align:center;max-width:1100px}
+.r-h2{margin:8px 0 0;font-size:clamp(32px,4.4vw,62px);font-weight:700;letter-spacing:-.04em;line-height:1.06}
+.r-h2 em{color:var(--acc)}
+.r-sub{margin:12px auto 0;max-width:780px;font-size:clamp(15px,1.28vw,18.5px);line-height:1.55;color:var(--sub)}
+.r-track{position:relative;display:grid;grid-template-columns:repeat(4,1fr);width:min(720px,100%);margin-top:clamp(12px,2vh,20px);padding:3px;border-radius:980px;background:rgba(0,0,0,.055);opacity:0;transform:translateY(16px);transition:opacity .7s var(--ease) .12s,transform .7s var(--ease) .12s}
+#research.in .r-track{opacity:1;transform:none}
+.r-thumb{position:absolute;z-index:0;left:3px;top:3px;bottom:3px;width:calc((100% - 6px)/4);border-radius:980px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.14),0 4px 10px -4px rgba(0,0,0,.16);transform:translateX(calc(var(--i,0)*100%));transition:transform .55s var(--ease);pointer-events:none}
+.r-seg{position:relative;z-index:1;height:42px;border-radius:980px;font-size:15px;font-weight:500;color:var(--sub);transition:color .3s;white-space:nowrap;cursor:pointer}
+.r-seg.on{color:var(--ink);font-weight:600}
+@media(hover:hover){.r-seg:not(.on):hover{color:var(--ink)}}
+.r-show{width:min(1080px,100%);margin-top:clamp(10px,1.8vh,18px);display:flex;align-items:center;justify-content:space-between;gap:40px;opacity:0;transform:translateY(18px);transition:opacity .7s var(--ease) .2s,transform .7s var(--ease) .2s}
+#research.in .r-show{opacity:1;transform:none}
+.r-num{position:relative;flex:0 0 auto;width:340px;height:128px}
+.r-panel{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;opacity:0;transform:translateY(18px) scale(.97);transition:opacity .45s var(--ease),transform .55s var(--ease);pointer-events:none;visibility:hidden}
+.r-panel.on{opacity:1;transform:none;visibility:visible}
+.r-panel b{display:flex;align-items:baseline;gap:6px;font-size:clamp(60px,6.8vw,102px);font-weight:700;letter-spacing:-.055em;line-height:.95;color:var(--ink);font-variant-numeric:tabular-nums}
+.r-panel b small{font-size:.26em;font-weight:600;letter-spacing:0;color:var(--acc)}
+.r-panel>span{margin-top:8px;font-size:15px;color:var(--sub);letter-spacing:.01em;white-space:nowrap}
+.r-weights{flex:1;min-width:0;max-width:560px}
+.rw-cap{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin:0 0 10px;font-size:12.5px;font-weight:600;letter-spacing:.04em;color:var(--sub)}
+.rw-cap span{font-weight:500;color:var(--tert);font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.rw-bar{display:flex;gap:5px;height:14px}
+.rw-bar i{display:block;height:100%;flex:var(--w) 1 0;border-radius:5px;background:var(--c);transform:scaleX(0);transform-origin:left center;transition:transform .95s var(--ease);transition-delay:calc(.35s + var(--k,0)*.085s)}
+#research.in .rw-bar i{transform:none}
+.rw-leg{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:8px 18px;margin-top:12px}
+.rw-leg span{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink);white-space:nowrap}
+.rw-leg span i{width:7px;height:7px;border-radius:50%;background:var(--c);flex:none}
+.rw-leg span em{color:var(--tert);font-variant-numeric:tabular-nums;margin-left:2px}
+.r-win{flex:1;min-height:0;width:min(1080px,100%);display:flex;justify-content:center;align-items:stretch;margin-top:clamp(12px,2vh,20px);position:relative;z-index:2}
+.r-winfx{flex:1;min-height:0;display:flex;transform:translateY(calc((1 - var(--p,0))*16px)) scale(calc(.985 + var(--p,0)*.015));transform-origin:50% 100%}
+.r-win .appwin{flex:1;min-height:0;width:100%;border-radius:20px 20px 0 0;border-bottom:0;opacity:0;transform:translateY(42px) scale(.965);transform-origin:50% 100%;transition:opacity .9s var(--ease) .22s,transform 1s var(--ease) .22s}
+#research.in .r-win .appwin{opacity:1;transform:none}
+.r-win .wshot{flex:1;min-height:0}
+.r-win .wshot img{will-change:transform}
+
+/* ---------- 03 证据与复测：左右标题 + 四道闸门轨道 + 规格胶囊 ---------- */
+#evidence .pin.e-pin{display:flex;flex-direction:column;align-items:center;padding:clamp(20px,3.2vh,32px) 48px 0;overflow:hidden}
+.e-head{width:min(1200px,100%);display:flex;justify-content:space-between;align-items:flex-end;gap:36px;text-align:left}
+.e-ht{flex:1;min-width:0}
+.e-head .chead{text-align:left}
+.e-h2{margin:8px 0 0;font-size:clamp(30px,3.6vw,52px);font-weight:700;letter-spacing:-.04em;line-height:1.07;color:var(--ink)}
+.e-h2 em{color:var(--acc)}
+.e-hr{flex:0 0 auto;max-width:400px;display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding-bottom:3px}
+.e-sub{margin:0;font-size:clamp(14px,1.15vw,16.5px);line-height:1.6;color:var(--sub)}
+.e-chips{display:flex;flex-wrap:wrap;gap:8px}
+.e-chips span{padding:6px 12px;border-radius:980px;background:#fff;border:1px solid rgba(0,0,0,.06);font-size:12.5px;font-weight:500;color:var(--ink);white-space:nowrap;box-shadow:0 4px 12px -8px rgba(0,0,0,.14)}
+.e-gates{--gp:0;position:relative;width:min(1200px,100%);margin-top:clamp(8px,1.4vh,16px);display:grid;grid-template-columns:repeat(4,1fr);opacity:0;transform:translateY(18px);transition:opacity .8s var(--ease) .15s,transform .8s var(--ease) .15s}
+#evidence.in .e-gates{opacity:1;transform:none}
+.e-rail{position:absolute;left:12.5%;right:12.5%;top:105px;height:2px;border-radius:2px;background:rgba(0,0,0,.09);pointer-events:none}
+.e-fill{position:absolute;left:0;top:0;bottom:0;width:calc(var(--gp)*100%);border-radius:2px;background:linear-gradient(90deg,rgba(196,122,0,.22),var(--amber))}
+.e-orb{position:absolute;z-index:3;top:106px;left:calc(12.5% + var(--gp)*75%);width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe6b3,#f2a41f 55%,var(--amber));box-shadow:0 0 0 4px rgba(196,122,0,.15),0 0 20px 3px rgba(240,160,32,.55);pointer-events:none}
+.e-gate{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center}
+.e-num{height:76px;display:flex;align-items:flex-end;justify-content:center}
+.e-num b{font-size:clamp(38px,4vw,56px);font-weight:700;letter-spacing:-.045em;line-height:1;font-variant-numeric:tabular-nums;color:#c4c4c9;transition:color .45s var(--ease);white-space:nowrap}
+.e-num b small{font-size:.4em;font-weight:600;color:inherit;margin-left:3px;letter-spacing:0}
+.e-gate.hit .e-num b{color:var(--ink)}
+.e-post{position:relative;display:block;width:6px;height:40px;margin:10px 0;border-radius:6px;background:#d4d4d9;z-index:2;transition:background .4s var(--ease),box-shadow .4s var(--ease)}
+.e-gate.hit .e-post{background:linear-gradient(180deg,#f4b542,var(--amber));box-shadow:0 0 0 4px rgba(196,122,0,.12),0 0 16px rgba(240,160,32,.55)}
+.e-gate.hit .e-post::after{content:'';position:absolute;left:50%;top:50%;width:6px;height:40px;margin:-20px 0 0 -3px;border-radius:6px;border:1.5px solid rgba(196,122,0,.55);animation:eRing .75s var(--ease) forwards}
+@keyframes eRing{from{transform:scale(1);opacity:.9}to{transform:scale(2.2);opacity:0}}
+.e-lab{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--tert);transition:color .4s var(--ease);white-space:nowrap}
+.e-lab i{font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--tert);font-variant-numeric:tabular-nums;transition:color .4s var(--ease)}
+.e-gate.hit .e-lab{color:var(--ink)}
+.e-gate.hit .e-lab i{color:var(--amber)}
+.e-win{flex:1;min-height:0;width:min(1080px,100%);display:flex;align-items:stretch;margin-top:clamp(8px,1.6vh,16px);position:relative;z-index:2}
+.e-winfx{flex:1;min-height:0;display:flex;transform:translateY(calc((1 - var(--p,0))*16px)) scale(calc(.985 + var(--p,0)*.015));transform-origin:50% 100%}
+.e-win .appwin{flex:1;min-height:0;width:100%;border-radius:20px 20px 0 0;border-bottom:0;opacity:0;transform:translateY(42px) scale(.97);transform-origin:50% 100%;transition:opacity .9s var(--ease) .2s,transform 1s var(--ease) .2s}
+#evidence.in .e-win .appwin{opacity:1;transform:none}
+.e-win .wshot{flex:1;min-height:0}
+.e-win .wshot img{will-change:transform}
+
+/* ---------- v9 响应式 ---------- */
+@media (max-width:1199px){
+  .d-badge{position:static;align-self:flex-start;margin:0 0 12px 2px}
+  #data .pin.d-pin{padding-left:40px;padding-right:40px}
+  #research .pin.r-pin,#evidence .pin.e-pin{padding-left:32px;padding-right:32px}
+  .r-num{width:290px}
+  .e-hr{max-width:340px}
+}
+@media (max-width:1023px){
+  #data .pin-wrap{height:150vh}
+  .d-body{align-items:center}
+  .d-left{justify-content:center}
+  .d-tiles{flex:none;grid-template-rows:repeat(2,auto)}
+  .dtile{min-height:148px}
+  .d-stage{align-self:stretch;display:flex;flex-direction:column;justify-content:center}
+  .d-winwrap{height:auto}
+  .d-win3d{flex:none}
+  #data .pin.d-pin{padding-left:28px;padding-right:28px}
+  #research .pin.r-pin,#evidence .pin.e-pin{padding-left:24px;padding-right:24px}
+  .d-body{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:22px}
+  .d-tiles{gap:10px}
+  .dtile{padding:13px 13px 12px;border-radius:16px}
+  .dtile b{font-size:25px}
+  .dt-cap{font-size:11.5px}
+  .dt-ico{width:28px;height:28px;border-radius:8px}
+  .dt-ico svg{width:15px;height:15px}
+  .d-badge{left:-10px;top:12px;font-size:11.5px;padding:6px 11px 6px 9px}
+  .d-note{font-size:11.5px}
+  .r-num{width:230px;height:116px}
+  .r-panel b{font-size:54px}
+  .r-panel>span{font-size:13px}
+  .r-show{gap:22px}
+  .rw-leg{grid-template-columns:repeat(2,auto);gap:7px 14px}
+  .rw-leg span{font-size:11.5px}
+  .e-head{gap:20px}
+  .e-hr{max-width:270px}
+  .e-chips span{font-size:11px;padding:5px 9px}
+  .e-sub{font-size:13px}
+  .e-lab{font-size:12px}
+  .e-num b{font-size:36px}
+}
+@media (max-width:767px){
+  /* 01 数据采集 */
+  #data .pin.d-pin{display:flex;flex-direction:column;padding:60px 20px 0}
+  .d-head{max-width:none}
+  .d-h2{font-size:clamp(30px,8.8vw,44px);letter-spacing:-.035em}
+  .d-h2 em{white-space:nowrap}
+  .d-sub{font-size:15.5px;margin-top:12px}
+  .d-body{display:flex;flex-direction:column;gap:22px;margin-top:22px}
+  .d-stage{order:1;margin:0 -20px}
+  .d-flow{display:none!important}
+  .d-left{order:2}
+  .d-winwrap{height:auto;display:block;perspective:none}
+  .d-win3d{display:block;transform:none!important}
+  .d-win3d .appwin{opacity:1!important;transform:none!important;border-radius:16px 16px 0 0;border-bottom:0}
+  .d-win3d .wshot{flex:none;overflow:hidden}
+  .d-win3d .wshot img{transform:none!important;width:100%;height:auto}
+  .d-badge{margin:2px 0 12px 20px;font-size:11.5px}
+  .d-tiles{grid-template-rows:auto;gap:10px}
+  .dtile{min-height:112px;padding:13px 14px 12px;border-radius:16px;opacity:1!important;transform:none!important}
+  .dtile b{font-size:28px}
+  .dt-cap{font-size:11.5px}
+  .d-note{font-size:12px;margin-top:12px;line-height:1.6}
+  /* 02 研究与策略 */
+  #research .pin.r-pin{display:block;padding:60px 20px 0}
+  .r-head{max-width:none}
+  .r-h2{font-size:clamp(30px,8.8vw,44px);letter-spacing:-.035em}
+  .r-sub{font-size:15.5px;margin-top:12px}
+  .r-track{display:flex;width:100%;gap:2px;margin-top:18px;overflow-x:auto;padding:3px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .r-track::-webkit-scrollbar{display:none}
+  .r-thumb{display:none}
+  .r-seg{flex:0 0 auto;height:38px;padding:0 13px;font-size:13.5px}
+  .r-seg.on{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.14),0 4px 10px -4px rgba(0,0,0,.16)}
+  .r-show{flex-direction:column;align-items:stretch;gap:16px;margin-top:14px;width:100%}
+  .r-num{width:100%;height:104px}
+  .r-panel b{font-size:58px}
+  .r-panel>span{font-size:13.5px;white-space:normal}
+  .r-weights{max-width:none}
+  .rw-bar i{transform:none!important}
+  .rw-leg{grid-template-columns:repeat(2,auto);gap:8px 14px}
+  .r-win{display:block;width:auto;margin:24px -20px 0}
+  .r-winfx{display:block;transform:none!important}
+  .r-win .appwin{opacity:1!important;transform:none!important;border-radius:16px 16px 0 0;border-bottom:0}
+  .r-win .wshot{flex:none;overflow:hidden}
+  .r-win .wshot img{transform:none!important;width:100%;height:auto}
+  /* 03 证据与复测 */
+  #evidence .pin.e-pin{display:block;padding:60px 20px 0}
+  .e-head{flex-direction:column;align-items:flex-start;gap:14px;width:100%}
+  .e-h2{font-size:clamp(28px,8.4vw,40px);letter-spacing:-.035em}
+  .e-hr{max-width:none;gap:10px}
+  .e-sub{font-size:15px}
+  .e-chips span{font-size:11.5px;padding:5px 10px}
+  .e-gates{--gp:1;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}
+  .e-rail,.e-orb{display:none}
+  .e-gate{padding:16px 8px 14px;border-radius:18px;background:#fff;border:1px solid rgba(0,0,0,.05)}
+  .e-num{height:auto}
+  .e-num b{color:var(--ink)!important;font-size:34px}
+  .e-post{display:none}
+  .e-lab{color:var(--ink)!important;margin-top:7px;font-size:12.5px}
+  .e-lab i{color:var(--amber)!important}
+  .e-win{display:block;width:auto;margin:24px -20px 0}
+  .e-winfx{display:block;transform:none!important}
+  .e-win .appwin{opacity:1!important;transform:none!important;border-radius:16px 16px 0 0;border-bottom:0}
+  .e-win .wshot{flex:none;overflow:hidden}
+  .e-win .wshot img{transform:none!important;width:100%;height:auto}
+  .v9h{opacity:1!important;transform:none!important}
+}
+@media (prefers-reduced-motion:reduce){
+  .v9h,.dtile,.d-win3d .appwin,.r-track,.r-show,.r-win .appwin,.e-gates,.e-win .appwin,.d-badge{opacity:1!important;transform:none!important}
+  .d-win3d,.r-winfx,.e-winfx{transform:none!important}
+  .rw-bar i{transform:none!important}
+  .d-flow{display:none!important}
+  .e-gates{--gp:1}
+  .e-orb{display:none}
+  .e-num b{color:var(--ink)!important}
+  .e-post{background:linear-gradient(180deg,#f4b542,var(--amber))!important}
+  .e-lab,.e-lab i{color:var(--ink)!important}
+}
+
 /* paper pipeline */
 .pipe4{display:flex;align-items:stretch;justify-content:center;gap:6px;margin-top:22px}
 .pstep{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:116px;padding:10px 16px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);text-align:left}
@@ -862,76 +1108,157 @@ body.locked{overflow:hidden}
   </div>
 </section>
 
-<section class="chapter gray" id="data" data-pin style="--acc:var(--teal)">
+<section class="chapter gray dchap" id="data" data-pin style="--acc:var(--teal)">
   <div class="pin-wrap">
-    <div class="pin">
-      <div class="chap-head">
+    <div class="pin d-pin">
+      <div class="d-head v9h">
         <p class="chead"><b>01</b> — 数据采集</p>
-        <h2>五千多只股票，<br class="mbr">汇入<em>一张主表</em>。</h2>
-        <p class="chap-sub">多通道采集、统一复权口径。同一份数据，研究、复测、压测、回测、模拟盘共用。</p>
-        <div class="stats">
-          <div class="stat"><b><span class="count" data-to="5585" data-sep="1">5,585</span><small>只</small></b><span>当日 K 线获取池</span></div>
-          <div class="stat"><b><span class="count" data-to="5567" data-sep="1">5,567</span><small>只</small></b><span>核验通过</span></div>
-          <div class="stat"><b><span class="count" data-to="100">100</span><small>条</small></b><span>报价采集通道</span></div>
-          <div class="stat"><b>7×24</b><span>后台守护</span></div>
-        </div>
-        <p class="chap-note">最近核验 2026-12-17 · 全市场不复权 5,567 只 · 已同步模拟盘 5,576 只</p>
+        <h2 class="d-h2">五千多只股票，汇入<em>一张主表</em>。</h2>
+        <p class="d-sub">多通道采集、统一复权口径。同一份数据，研究、复测、压测、回测、模拟盘共用。</p>
       </div>
-      <div class="chap-win">
-        <button type="button" class="appwin zoom shotbtn" data-lb="2" aria-label="查看数据采集中心截图大图">
-          <span class="wbar"><span class="wdots"><i></i><i></i><i></i></span><span class="wurl">127.0.0.1:5555 · 数据采集中心</span></span>
-          <span class="wshot"><img class="panimg" src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/BqwmbUSPZoxagbxRvIkcn9rBnlg" alt="数据采集中心界面"><span class="expand"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></span></span>
-        </button>
+      <div class="d-body">
+        <div class="d-left">
+          <div class="d-tiles">
+            <div class="dtile" style="--d:0ms">
+              <span class="dt-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/><rect x="14" y="14" width="7" height="7" rx="1.6"/></svg></span>
+              <span class="dt-val"><b><span class="count" data-to="5585" data-sep="1">5,585</span><small>只</small></b><span class="dt-cap">当日 K 线获取池</span></span>
+            </div>
+            <div class="dtile" style="--d:90ms">
+              <span class="dt-ico ok"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle class="dt-ck-c" cx="12" cy="12" r="9"/><path class="dt-ck-p" d="M8 12.4l2.7 2.7L16 9.6"/></svg></span>
+              <span class="dt-val"><b><span class="count" data-to="5567" data-sep="1">5,567</span><small>只</small></b><span class="dt-cap">核验通过</span></span>
+            </div>
+            <div class="dtile" style="--d:180ms">
+              <span class="dt-ico"><span class="dt-bars" aria-hidden="true"><i style="--k:0"></i><i style="--k:1"></i><i style="--k:2"></i><i style="--k:3"></i></span></span>
+              <span class="dt-val"><b><span class="count" data-to="100">100</span><small>条</small></b><span class="dt-cap">报价采集通道</span></span>
+            </div>
+            <div class="dtile" style="--d:270ms">
+              <span class="dt-ico"><span class="dt-live" aria-hidden="true"></span></span>
+              <span class="dt-val"><b>7×24</b><span class="dt-cap">后台守护</span></span>
+            </div>
+          </div>
+          <p class="d-note">最近核验 2026-12-17 · 全市场不复权 5,567 只 · 已同步模拟盘 5,576 只</p>
+        </div>
+        <div class="d-stage">
+          <svg class="d-flow" id="dFlow" aria-hidden="true">
+            <defs><linearGradient id="dFlowGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0a9a94" stop-opacity="0"/><stop offset=".16" stop-color="#0a9a94" stop-opacity=".7"/><stop offset="1" stop-color="#0a9a94" stop-opacity="1"/></linearGradient></defs>
+            <path class="d-fp" data-i="0" pathLength="100" d=""/><path class="d-fc" data-i="0" pathLength="100" d="" style="--k:0"/>
+            <path class="d-fp" data-i="1" pathLength="100" d=""/><path class="d-fc" data-i="1" pathLength="100" d="" style="--k:1"/>
+            <path class="d-fp" data-i="2" pathLength="100" d=""/><path class="d-fc" data-i="2" pathLength="100" d="" style="--k:2"/>
+            <path class="d-fp" data-i="3" pathLength="100" d=""/><path class="d-fc" data-i="3" pathLength="100" d="" style="--k:3"/>
+          </svg>
+          <div class="d-winwrap">
+            <span class="d-badge"><i></i>最近核验 · 2026-12-17</span>
+            <div class="d-win3d">
+              <button type="button" class="appwin zoom shotbtn" data-lb="2" aria-label="查看数据采集中心截图大图">
+                <span class="wbar"><span class="wdots"><i></i><i></i><i></i></span><span class="wurl">127.0.0.1:5555 · 数据采集中心</span></span>
+                <span class="wshot"><img class="panimg" src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/BqwmbUSPZoxagbxRvIkcn9rBnlg" alt="数据采集中心界面"><span class="expand"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></span></span>
+              </button>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </div>
 </section>
 
-<section class="chapter" id="research" data-pin style="--acc:var(--indigo)">
+<section class="chapter rchap" id="research" data-pin style="--acc:var(--indigo)">
   <div class="pin-wrap">
-    <div class="pin">
-      <div class="chap-head">
+    <div class="pin r-pin">
+      <div class="r-head v9h">
         <p class="chead"><b>02</b> — 研究与策略</p>
-        <h2>先有假设，<br class="mbr">再写<em>因子</em>。</h2>
-        <p class="chap-sub">因子库、策略池与研究流水线放在同一张工作台上；候选、实测与高等级策略分开呈现。</p>
-        <div class="stats">
-          <div class="stat"><b><span class="count" data-to="12">12</span><small>条</small></b><span>策略路线 · 分级研究</span></div>
-          <div class="stat"><b><span class="count" data-to="22">22</span><small>个</small></b><span>核心入池 · 通过量价趋势</span></div>
-          <div class="stat"><b><span class="count" data-to="80">80</span><small>个</small></b><span>资金观察 · 待审计跟踪</span></div>
-          <div class="stat"><b><span class="count" data-to="5">5</span><small>个</small></b><span>高等级策略 · 已实测 / 准模拟</span></div>
-        </div>
-        <p class="chap-note">当前主线 v2.1 六因子权重：反转修复 0.30 · 低拥挤韧性 0.22 · 残差低波 0.18 · 量能稳定 0.15 · 跳空风控 0.10 · 短期反转 0.05</p>
+        <h2 class="r-h2">先有假设，再写<em>因子</em>。</h2>
+        <p class="r-sub">因子库、策略池与研究流水线放在同一张工作台上；候选、实测与高等级策略分开呈现。</p>
       </div>
-      <div class="chap-win">
-        <button type="button" class="appwin zoom shotbtn" data-lb="3" aria-label="查看策略池截图大图">
-          <span class="wbar"><span class="wdots"><i></i><i></i><i></i></span><span class="wurl">127.0.0.1:5555 · 研究与策略 · 策略池</span></span>
-          <span class="wshot"><img class="panimg" src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/VNVbb5AItoiInQxXEQzc4XETnSc" alt="策略池界面"><span class="expand"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></span></span>
-        </button>
+      <div class="r-track" role="tablist" aria-label="研究流水线的四类标的">
+        <i class="r-thumb" aria-hidden="true"></i>
+        <button type="button" class="r-seg on" data-i="0" role="tab" aria-selected="true">策略路线</button>
+        <button type="button" class="r-seg" data-i="1" role="tab" aria-selected="false">核心入池</button>
+        <button type="button" class="r-seg" data-i="2" role="tab" aria-selected="false">资金观察</button>
+        <button type="button" class="r-seg" data-i="3" role="tab" aria-selected="false">高等级策略</button>
+      </div>
+      <div class="r-show">
+        <div class="r-num" aria-live="polite">
+          <div class="r-panel on"><b><span class="rnum" data-to="12">12</span><small>条</small></b><span>策略路线 · 分级研究</span></div>
+          <div class="r-panel"><b><span class="rnum" data-to="22">22</span><small>个</small></b><span>核心入池 · 通过量价趋势</span></div>
+          <div class="r-panel"><b><span class="rnum" data-to="80">80</span><small>个</small></b><span>资金观察 · 待审计跟踪</span></div>
+          <div class="r-panel"><b><span class="rnum" data-to="5">5</span><small>个</small></b><span>高等级策略 · 已实测 / 准模拟</span></div>
+        </div>
+        <div class="r-weights">
+          <p class="rw-cap">主线 v2.1 · 六因子权重<span>合计 1.00</span></p>
+          <div class="rw-bar" aria-hidden="true">
+            <i style="--w:.30;--c:#3f3bc8;--k:0"></i>
+            <i style="--w:.22;--c:#5e5ce6;--k:1"></i>
+            <i style="--w:.18;--c:#7d7aff;--k:2"></i>
+            <i style="--w:.15;--c:#2997ff;--k:3"></i>
+            <i style="--w:.10;--c:#0aa6c2;--k:4"></i>
+            <i style="--w:.05;--c:#34c3a0;--k:5"></i>
+          </div>
+          <div class="rw-leg">
+            <span><i style="--c:#3f3bc8"></i>反转修复<em>0.30</em></span>
+            <span><i style="--c:#5e5ce6"></i>低拥挤韧性<em>0.22</em></span>
+            <span><i style="--c:#7d7aff"></i>残差低波<em>0.18</em></span>
+            <span><i style="--c:#2997ff"></i>量能稳定<em>0.15</em></span>
+            <span><i style="--c:#0aa6c2"></i>跳空风控<em>0.10</em></span>
+            <span><i style="--c:#34c3a0"></i>短期反转<em>0.05</em></span>
+          </div>
+        </div>
+      </div>
+      <div class="r-win">
+        <div class="r-winfx">
+          <button type="button" class="appwin zoom shotbtn" data-lb="3" aria-label="查看策略池截图大图">
+            <span class="wbar"><span class="wdots"><i></i><i></i><i></i></span><span class="wurl">127.0.0.1:5555 · 研究与策略 · 策略池</span></span>
+            <span class="wshot"><img class="panimg" src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/VNVbb5AItoiInQxXEQzc4XETnSc" alt="策略池界面"><span class="expand"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></span></span>
+          </button>
+        </div>
       </div>
     </div>
   </div>
 </section>
 
-<section class="chapter gray" id="evidence" data-pin style="--acc:var(--amber)">
+<section class="chapter gray echap" id="evidence" data-pin style="--acc:var(--amber)">
   <div class="pin-wrap">
-    <div class="pin">
-      <div class="chap-head">
-        <p class="chead"><b>03</b> — 证据与复测</p>
-        <h2>四道闸门，<br>只放行<em>经得起复测</em>的因子。</h2>
-        <p class="chap-sub">训练、留出、共线性与稳健推断逐项过闸；没过闸的因子，不进策略池。</p>
-        <div class="stats">
-          <div class="stat"><b>≥<span class="count" data-to="120">120</span><small>期</small></b><span>最小训练窗口</span></div>
-          <div class="stat"><b><span class="count" data-to="40">40</span><small>期</small></b><span>样本外留出</span></div>
-          <div class="stat"><b>≤<span class="count" data-to="10">10</span></b><span>VIF 共线性上限</span></div>
-          <div class="stat"><b><span class="count" data-to="60">60</span><small>期</small></b><span>子样本下限</span></div>
+    <div class="pin e-pin">
+      <div class="e-head v9h">
+        <div class="e-ht">
+          <p class="chead"><b>03</b> — 证据与复测</p>
+          <h2 class="e-h2">四道闸门，<br>只放行<em>经得起复测</em>的因子。</h2>
         </div>
-        <p class="chap-note">相关系数上限 0.9 · Newey-West 滞后 4 期 · 可导出样本 600 · 可测因子 17</p>
+        <div class="e-hr">
+          <p class="e-sub">训练、留出、共线性与稳健推断逐项过闸；没过闸的因子，不进策略池。</p>
+          <div class="e-chips"><span>相关系数上限 0.9</span><span>Newey-West 滞后 4 期</span><span>可导出样本 600</span><span>可测因子 17</span></div>
+        </div>
       </div>
-      <div class="chap-win">
-        <button type="button" class="appwin zoom shotbtn" data-lb="4" aria-label="查看复测中心截图大图">
-          <span class="wbar"><span class="wdots"><i></i><i></i><i></i></span><span class="wurl">127.0.0.1:5555 · 证据与复测 · 复测中心</span></span>
-          <span class="wshot"><img class="panimg" src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Pa8qbfcvqoBoRoxmpwkcYlKcnOf" alt="复测中心界面"><span class="expand"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></span></span>
-        </button>
+      <div class="e-gates" aria-label="四道复测闸门">
+        <i class="e-rail"><i class="e-fill"></i></i>
+        <i class="e-orb" aria-hidden="true"></i>
+        <div class="e-gate">
+          <div class="e-num"><b>≥<span class="gnum" data-to="120">120</span><small>期</small></b></div>
+          <i class="e-post"></i>
+          <div class="e-lab"><i>01</i><span>最小训练窗口</span></div>
+        </div>
+        <div class="e-gate">
+          <div class="e-num"><b><span class="gnum" data-to="40">40</span><small>期</small></b></div>
+          <i class="e-post"></i>
+          <div class="e-lab"><i>02</i><span>样本外留出</span></div>
+        </div>
+        <div class="e-gate">
+          <div class="e-num"><b>≤<span class="gnum" data-to="10">10</span></b></div>
+          <i class="e-post"></i>
+          <div class="e-lab"><i>03</i><span>VIF 共线性上限</span></div>
+        </div>
+        <div class="e-gate">
+          <div class="e-num"><b><span class="gnum" data-to="60">60</span><small>期</small></b></div>
+          <i class="e-post"></i>
+          <div class="e-lab"><i>04</i><span>子样本下限</span></div>
+        </div>
+      </div>
+      <div class="e-win">
+        <div class="e-winfx">
+          <button type="button" class="appwin zoom shotbtn" data-lb="4" aria-label="查看复测中心截图大图">
+            <span class="wbar"><span class="wdots"><i></i><i></i><i></i></span><span class="wurl">127.0.0.1:5555 · 证据与复测 · 复测中心</span></span>
+            <span class="wshot"><img class="panimg" src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Pa8qbfcvqoBoRoxmpwkcYlKcnOf" alt="复测中心界面"><span class="expand"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></span></span>
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -1557,6 +1884,7 @@ function update(){
       if(total<=0) continue;
       var pr=clamp((52-wr.top)/total,0,1);
       p.wrap.style.setProperty('--p',pr.toFixed(4));
+      if(window.__pinAdv) window.__pinAdv(p,pr);
       if(p.pin.querySelector('.glow')){
         var pinR=p.pin.getBoundingClientRect(), pinH=p.pin.offsetHeight||1;
         var off=Math.abs(pinR.top-52);
@@ -1576,6 +1904,7 @@ function measure(){
   setVH();
   setPadx();
   collectPins();
+  if(window.__pinMeasure) window.__pinMeasure();
   if(heroMeasure) heroMeasure();
   update();
 }
@@ -2785,6 +3114,141 @@ if(doc.fonts&&doc.fonts.ready&&doc.fonts.ready.then){
     if(!started){ prepare(); }
   });
 }
+})();
+</script>
+<script>
+/* ---------- v9: 01–03 章节的版式与动效编排 ---------- */
+(function(){
+  var doc=document;
+  var reduce=window.matchMedia('(prefers-reduced-motion: reduce)');
+  var mqM=window.matchMedia('(max-width: 767px)');
+  var dataSec=doc.getElementById('data'), resSec=doc.getElementById('research'), evSec=doc.getElementById('evidence');
+
+  /* --- 01 数据采集：Bento 指标卡 → 主表窗口 的汇流线（按实际布局计算 SVG 路径） --- */
+  function drawFlows(){
+    if(!dataSec) return;
+    var svg=doc.getElementById('dFlow'); if(!svg) return;
+    var pin=dataSec.querySelector('.pin'), st=dataSec.querySelector('.d-stage');
+    if(!pin||!st) return;
+    if(window.innerWidth<1024||reduce.matches||mqM.matches){ svg.style.display='none'; return; }
+    svg.style.display='';
+    var R=st.getBoundingClientRect();
+    if(R.width<40||R.height<40) return;
+    svg.setAttribute('viewBox','0 0 '+R.width.toFixed(1)+' '+R.height.toFixed(1));
+    var tiles=[].slice.call(dataSec.querySelectorAll('.dtile'));
+    var grid=dataSec.querySelector('.d-tiles'); if(!grid) return;
+    var gr=grid.getBoundingClientRect();
+    var wrap=dataSec.querySelector('.d-winwrap'); if(!wrap) return;
+    var wr=wrap.getBoundingClientRect();
+    for(var i=0;i<tiles.length;i++){
+      var tr=tiles[i].getBoundingClientRect();
+      var sx=gr.right-R.left, sy=tr.top-R.top+tr.height*0.5;
+      var tx=Math.min(R.width-4, wr.left-R.left+8);
+      var ty=wr.top-R.top+wr.height*(0.40+i*0.085);
+      var dx=Math.max(22,(tx-sx)*0.5);
+      var d='M'+sx.toFixed(1)+' '+sy.toFixed(1)+' C'+(sx+dx).toFixed(1)+' '+sy.toFixed(1)+' '+(tx-dx).toFixed(1)+' '+ty.toFixed(1)+' '+tx.toFixed(1)+' '+ty.toFixed(1);
+      var a=svg.querySelector('.d-fp[data-i="'+i+'"]'), b=svg.querySelector('.d-fc[data-i="'+i+'"]');
+      if(a) a.setAttribute('d',d); if(b) b.setAttribute('d',d);
+    }
+  }
+  window.__pinMeasure=drawFlows;
+  if(window.ResizeObserver&&dataSec){ try{ new ResizeObserver(function(){ drawFlows(); }).observe(dataSec.querySelector('.pin')); }catch(e){} }
+
+  /* --- 02 研究与策略：滚动驱动的分段控件 --- */
+  var SEG_ST=0.10, SEG_EN=0.78, SEG_N=4;
+  function rPanel(i){
+    if(!resSec) return;
+    var segs=resSec.querySelectorAll('.r-seg'), panels=resSec.querySelectorAll('.r-panel');
+    for(var k=0;k<segs.length;k++){
+      var on=k===i;
+      segs[k].classList.toggle('on',on);
+      segs[k].setAttribute('aria-selected',on?'true':'false');
+      if(panels[k]){
+        panels[k].classList.toggle('on',on);
+        if(on&&panels[k]._armed){ panels[k]._armed=false; var num=panels[k].querySelector('.rnum'); if(num&&window.runCount) runCount(num); }
+      }
+    }
+    var tr=resSec.querySelector('.r-track'); if(tr) tr.style.setProperty('--i',i);
+  }
+  if(resSec){
+    resSec._i=-1;
+    var segs=resSec.querySelectorAll('.r-seg');
+    Array.prototype.forEach.call(segs,function(btn){
+      btn.addEventListener('click',function(){
+        var i=parseInt(btn.getAttribute('data-i'),10)||0;
+        if(mqM.matches){ resSec._lastUser=Date.now(); resSec._i=i; rPanel(i); return; }
+        var wrap=resSec.querySelector('.pin-wrap'), pin=resSec.querySelector('.pin');
+        if(!wrap||!pin) return;
+        var total=wrap.offsetHeight-pin.offsetHeight; if(total<=0) return;
+        var pr=SEG_ST+((i+0.5)/SEG_N)*(SEG_EN-SEG_ST);
+        var y=wrap.getBoundingClientRect().top+(window.scrollY||window.pageYOffset||0)+total*pr;
+        try{ window.scrollTo({top:y,behavior:reduce.matches?'auto':'smooth'}); }catch(e){ window.scrollTo(0,y); }
+      });
+    });
+    var pn=resSec.querySelectorAll('.r-panel'); for(var k1=1;k1<pn.length;k1++) pn[k1]._armed=true;
+    if(mqM.matches){
+      /* 手机端（不钉住）：进入视口自动轮播，点选后 6 秒内不自动切换 */
+      var mStep=0;
+      setInterval(function(){
+        if(!mqM.matches) return;
+        var r=resSec.getBoundingClientRect();
+        if(r.bottom<80||r.top>window.innerHeight-80) return;
+        if(Date.now()-(resSec._lastUser||0)<6000) return;
+        if(reduce.matches) return;
+        mStep=(mStep+1)%SEG_N; resSec._i=mStep; rPanel(mStep);
+      },2600);
+    }
+    if('IntersectionObserver' in window){
+      var rio2=new IntersectionObserver(function(es){
+        if(es[0].isIntersecting){
+          var n=resSec.querySelector('.r-panel.on .rnum');
+          if(n&&window.runCount) runCount(n);
+          rio2.disconnect();
+        }
+      },{threshold:0.3});
+      rio2.observe(resSec);
+    }
+  }
+
+  /* --- 03 证据与复测：四道闸门，因子光点逐站过闸 --- */
+  function gateUpdate(gp){
+    if(!evSec) return;
+    var gates=evSec.querySelector('.e-gates'); if(!gates) return;
+    gates.style.setProperty('--gp',gp.toFixed(4));
+    var list=gates.querySelectorAll('.e-gate'), n=list.length;
+    for(var k=0;k<n;k++){
+      var hit=gp>=k/(n-1)-0.012;
+      if(hit!==list[k]._hit){
+        list[k]._hit=hit;
+        list[k].classList.toggle('hit',hit);
+        if(hit){ var num=list[k].querySelector('.gnum'); if(num&&window.runCount) runCount(num); }
+      }
+    }
+  }
+
+  /* --- 主滚动循环回调：由 update() 在每个钉住章节滚动时调用 --- */
+  window.__pinAdv=function(p,pr){
+    var pin=p.pin; if(!pin) return;
+    if(pin.classList.contains('r-pin')&&resSec){
+      var i=Math.floor((pr-SEG_ST)/(SEG_EN-SEG_ST)*SEG_N);
+      i=Math.max(0,Math.min(SEG_N-1,i));
+      if(i!==resSec._i){ resSec._i=i; rPanel(i); }
+    }
+    if(pin.classList.contains('e-pin')){
+      var gp=Math.max(0,Math.min(1,(pr-0.08)/0.72));
+      gateUpdate(gp);
+    }
+  };
+
+  /* --- 初始（手机端未钉住：闸门直接全亮；桌面端在首帧 update 时由 __pinAdv 接管） --- */
+  if(mqM.matches&&evSec){
+    var gs=evSec.querySelectorAll('.e-gate');
+    Array.prototype.forEach.call(gs,function(g){ g.classList.add('hit'); });
+  }
+  function boot(){ drawFlows(); }
+  if(doc.fonts&&doc.fonts.ready&&doc.fonts.ready.then){ doc.fonts.ready.then(boot); } else { setTimeout(boot,300); }
+  window.addEventListener('load',boot);
+  setTimeout(boot,1200);
 })();
 </script>
 </body>
