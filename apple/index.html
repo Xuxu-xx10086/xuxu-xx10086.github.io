@@ -1647,9 +1647,10 @@ if('IntersectionObserver' in window){
   var tBase={x:0,y:0,w:0,h:0}, gBase=[], sigBase=null, gInk=[];
   var sEnd=0.48, hyEnd=-26, introTop=300, winTop=190, finTop=700, baseY=180, winDy0=300, winS0=0.84, initF=96, lineYEnd=36;
   var P=[], SPK=[], noise=[], STR=[], NZD=[], MOT=[];
-  var cur={hp:-1,pb:0,pc:0,pw:0,pf:0,curveA:1,dustA:1,sparkA:1,reveal:0,s:1,ty:0,lineY:180,wv:1,sigA:0,nzA:0,moteA:0};
+  var cur={hp:-1,pb:0,pc:0,pw:0,pf:0,curveA:1,dustA:1,sparkA:1,reveal:0,s:1,ty:0,lineY:180,wv:1,sigA:0,nzA:0,moteA:0,fly:0};
   var raf=0, running=false, inView=true, t0=performance.now();
-  var sf=0, autoP=0, autoStart=0, autoDone=false, AUTO_MS=2000, AUTO_EPS=0.004, dirty=true;
+  var sf=0, autoP=0, autoStart=0, autoDone=false, AUTO_MS=6200, AUTO_EPS=0.004, dirty=true;
+  var flyAuto=0; /* 开场“收束”进度：粒子在最后约 2s 内才离开字形飞向波形线 */
   var cue=$('#heroCue',hero);
   var startAtTop=(window.scrollY||window.pageYOffset||0)<8 && !location.hash;
   var autoScrollArmed=false, autoScrolling=false, autoScrollStarted=false, autoScrollDone=false, asRaf=0, asT0=0, asFrom=0, asTo=0;
@@ -1676,8 +1677,10 @@ if('IntersectionObserver' in window){
     var k=smooth(clamp((u-0.06)/0.50,0,1));
     k=clamp(k+pb*2.2,0,1);
     var wv=st.wv===undefined?1:st.wv, ly=st.lineY===undefined?baseY:st.lineY;
-    var jag=noise[idx]*15*(1-k)*wv;
-    var wave=(Math.sin(u*Math.PI*5.2+0.55)*4.6+Math.sin(u*Math.PI*11.4+0.3)*1.5)*k*wv;
+    /* 信号波形：平缓主波 + 弱谐波，两端由包络平滑收束回水平基线 */
+    var env=smooth(clamp(u/0.16,0,1))*smooth(clamp((1-u)/0.16,0,1));
+    var wave=(Math.sin(u*Math.PI*3.6-0.25)*5.6+Math.sin(u*Math.PI*7.2+0.95)*1.35)*env*k*wv;
+    var jag=noise[idx]*10.5*(1-k)*wv;
     return ly+jag+wave;
   }
   function sigRGB(u){
@@ -1734,7 +1737,7 @@ if('IntersectionObserver' in window){
     /* 信号阶段的常驻粒子：沿波形线奔跑的粒子流 / 噪声余尘 / 信号微粒 */
     STR=[]; NZD=[]; MOT=[];
     for(var q1=0;q1<52;q1++){
-      var k1=rnd(); var kd=k1<0.60?0:(k1<0.85?1:2);
+      var k1=rnd(); var kd=k1<0.72?0:(k1<0.90?1:2);
       STR.push({u0:rnd(),sp:0.022+rnd()*0.052,sz:kd===2?(2.1+rnd()*0.9):(0.9+rnd()*1.3),kind:kd,a:kd===2?(0.7+rnd()*0.3):(0.32+rnd()*0.5),off:rnd()*2-1,ph:rnd()*6.2832,tw:0.7+rnd()*1.7,len:5+rnd()*7});
     }
     for(var q2=0;q2<30;q2++){
@@ -1746,7 +1749,9 @@ if('IntersectionObserver' in window){
     }
   }
   function autoPhase(t){
-    var lead=smooth(clamp((t-0.16)/0.62,0,1)), tail=smooth(clamp((t-0.78)/0.22,0,1));
+    /* 前段 0.16→0.68 维持原有慢开场；尾段 0.68→1（约 2.0s）专门做“噪声粒子→波形线”收束 */
+    var lead=smooth(clamp((t-0.16)/0.52,0,1)), lt=clamp((t-0.68)/0.32,0,1), tail=smooth(lt);
+    flyAuto=0.48*(1-Math.pow(1-lt,2)); /* 起速利落，临近波形线轻柔落位 */
     return 0.20*lead+0.22*tail;
   }
   function combinedP(){ return autoP+sf*(1-autoP); }
@@ -1768,14 +1773,15 @@ if('IntersectionObserver' in window){
   function tick(ts){
     if(!running) return;
     var t=(ts-t0)/1000;
-    if(cur.reveal<1) cur.reveal=easeO(clamp((ts-t0-260)/1500,0,1));
+    if(cur.reveal<1) cur.reveal=easeO(clamp((ts-t0-260)/1900,0,1));
     if(!autoDone&&inView){
       if(sf<=AUTO_EPS){
         if(!autoStart) autoStart=ts;
         var at=clamp((ts-autoStart)/AUTO_MS,0,1);
         autoP=autoPhase(at);
-        if(at>=1){autoDone=true;autoP=0.42;autoDoneAt=ts;if(startAtTop) autoScrollArmed=true;}
+        if(at>=1){autoDone=true;autoP=0.42;flyAuto=1;autoDoneAt=ts;if(startAtTop) autoScrollArmed=true;}
       }
+      cur.fly=(sf>AUTO_EPS)?combinedP():flyAuto; /* 用户接管滚动时，飞行进度跟随滚动；自动播放时只由收束段驱动 */
       setProgress(combinedP());
     } else if(autoDone&&inView&&autoScrollArmed&&!autoScrollStarted&&!autoScrollDone){
       if(ts-autoDoneAt>=AUTO_HOLD_MS&&sf<=AUTO_EPS) startAutoScroll();
@@ -1830,17 +1836,17 @@ if('IntersectionObserver' in window){
     if(reveal<=0.002||st.curveA<=0.004) return;
     var x0=W*0.035, x1=W*0.965;
     var endX=x0+(x1-x0)*reveal;
-    var steps=Math.max(90,Math.floor((x1-x0)/5));
+    var steps=Math.max(140,Math.floor((x1-x0)/4));
     var g=fctx.createLinearGradient(x0,0,x1,0);
     g.addColorStop(0,'rgba(0,113,227,0)');
-    g.addColorStop(.16,'rgba(0,113,227,.5)');
-    g.addColorStop(.6,'rgba(0,113,227,.55)');
-    g.addColorStop(1,'rgba(10,154,148,.8)');
+    g.addColorStop(.14,'rgba(0,113,227,.5)');
+    g.addColorStop(.5,'rgba(41,151,255,.8)');
+    g.addColorStop(1,'rgba(10,164,156,.92)');
+    var lastX=x0, lastY=st.lineY, s=0, u=0, x=0, y=0;
     fctx.save();
     fctx.globalAlpha=st.curveA;
-    fctx.lineWidth=1.7; fctx.lineJoin='round'; fctx.lineCap='round'; fctx.strokeStyle=g;
+    fctx.lineJoin='round'; fctx.lineCap='round';
     fctx.beginPath();
-    var lastX=x0,lastY=st.lineY,s,u,x,y;
     for(s=0;s<=steps;s++){
       u=s/steps; x=x0+(x1-x0)*u; if(x>endX) x=endX;
       y=curveY(u,st);
@@ -1848,19 +1854,30 @@ if('IntersectionObserver' in window){
       lastX=x; lastY=y;
       if(x>=endX-0.01) break;
     }
-    fctx.stroke();
+    /* ① 外层柔光：宽描边 + 阴影辉光，像一束发光灯丝 */
+    fctx.save();
+    fctx.shadowColor='rgba(0,128,236,.5)'; fctx.shadowBlur=15;
+    fctx.globalAlpha=st.curveA*0.5; fctx.lineWidth=3.4; fctx.strokeStyle=g; fctx.stroke();
+    fctx.restore();
+    /* ② 弥散光带 */
+    fctx.globalAlpha=st.curveA*0.16; fctx.lineWidth=8; fctx.strokeStyle=g; fctx.stroke();
+    /* ③ 主线 */
+    fctx.globalAlpha=st.curveA; fctx.lineWidth=2.1; fctx.strokeStyle=g; fctx.stroke();
+    /* ④ 纤细白芯高光 */
+    fctx.globalAlpha=st.curveA*0.42; fctx.lineWidth=0.8; fctx.strokeStyle='rgba(255,255,255,.95)'; fctx.stroke();
+    /* 端点头部：柔光晕 + 脉冲环 + 光点 */
     if(reveal>0.02){
       var pu=0.5+0.5*Math.sin(t*2.2);
-      var hr=15+pu*5;
+      var hr=13+pu*4.5;
+      fctx.globalAlpha=st.curveA;
       var rg=fctx.createRadialGradient(lastX,lastY,0,lastX,lastY,hr);
-      rg.addColorStop(0,'rgba(10,154,148,'+(0.44+pu*0.24).toFixed(3)+')'); rg.addColorStop(1,'rgba(10,154,148,0)');
+      rg.addColorStop(0,'rgba(10,164,156,'+(0.36+pu*0.2).toFixed(3)+')'); rg.addColorStop(1,'rgba(10,164,156,0)');
       fctx.fillStyle=rg; fctx.beginPath(); fctx.arc(lastX,lastY,hr,0,6.2832); fctx.fill();
-      var rk=(t*0.5)%1;
-      fctx.strokeStyle='rgba(10,154,148,'+((1-rk)*0.4).toFixed(3)+')';
-      fctx.lineWidth=1.2;
-      fctx.beginPath(); fctx.arc(lastX,lastY,3.4+rk*16,0,6.2832); fctx.stroke();
-      fctx.fillStyle='#0a9a94'; fctx.beginPath(); fctx.arc(lastX,lastY,3.2,0,6.2832); fctx.fill();
-      fctx.fillStyle='#fff'; fctx.beginPath(); fctx.arc(lastX,lastY,1.2,0,6.2832); fctx.fill();
+      var rk=(t*0.45)%1;
+      fctx.strokeStyle='rgba(10,164,156,'+((1-rk)*0.36).toFixed(3)+')'; fctx.lineWidth=1.1;
+      fctx.beginPath(); fctx.arc(lastX,lastY,3.4+rk*15,0,6.2832); fctx.stroke();
+      fctx.fillStyle='#0aa49c'; fctx.beginPath(); fctx.arc(lastX,lastY,3.1,0,6.2832); fctx.fill();
+      fctx.fillStyle='#fff'; fctx.beginPath(); fctx.arc(lastX,lastY,1.3,0,6.2832); fctx.fill();
     }
     fctx.restore();
   }
@@ -1890,25 +1907,22 @@ if('IntersectionObserver' in window){
         dctx.globalAlpha=al; dctx.fillStyle=col;
         dctx.beginPath(); dctx.arc(x,py,p.sz,0,6.2832); dctx.fill();
       } else if(p.kind===1){
-        var tw2=0.4+0.6*Math.abs(Math.sin(t*p.tw+p.ph));
-        var dir=p.off>=0?1:-1;
-        var hh=p.len*(0.55+0.45*tw2);
-        var tyy=dir>0? y+5+p.off*2.4 : y-5+p.off*2.4-hh;
-        var al2=p.a*tw2*A*edge*0.8;
+        /* 细刻度：以波形线为中心的对称微光刻度，纤细克制 */
+        var tw2=0.35+0.65*Math.abs(Math.sin(t*p.tw+p.ph));
+        var hh=p.len*(0.36+0.34*tw2);
+        var al2=p.a*tw2*A*edge*0.58;
         if(al2<=0.014) continue;
         dctx.globalAlpha=al2; dctx.fillStyle=col;
-        dctx.beginPath();
-        if(dctx.roundRect) dctx.roundRect(x-p.sz*0.5-0.3,tyy,p.sz+0.6,hh,(p.sz+0.6)/2); else dctx.rect(x-p.sz*0.5-0.3,tyy,p.sz+0.6,hh);
-        dctx.fill();
+        dctx.fillRect(x-0.55,y-hh+p.off*0.8,1.1,hh*2);
       } else {
         var al3=p.a*A*edge;
         if(al3<=0.014) continue;
         var hx=x, hy=y+Math.sin(t*1.1+p.ph)*0.8;
-        var hg=dctx.createRadialGradient(hx,hy,0,hx,hy,p.sz*6);
-        hg.addColorStop(0,'rgba('+c[0]+','+c[1]+','+c[2]+','+(0.4*al3).toFixed(3)+')');
+        var hg=dctx.createRadialGradient(hx,hy,0,hx,hy,p.sz*5.2);
+        hg.addColorStop(0,'rgba('+c[0]+','+c[1]+','+c[2]+','+(0.34*al3).toFixed(3)+')');
         hg.addColorStop(1,'rgba('+c[0]+','+c[1]+','+c[2]+',0)');
         dctx.globalAlpha=1; dctx.fillStyle=hg;
-        dctx.beginPath(); dctx.arc(hx,hy,p.sz*6,0,6.2832); dctx.fill();
+        dctx.beginPath(); dctx.arc(hx,hy,p.sz*5.2,0,6.2832); dctx.fill();
         dctx.globalAlpha=al3; dctx.fillStyle=col;
         dctx.beginPath(); dctx.arc(hx,hy,p.sz,0,6.2832); dctx.fill();
         dctx.globalAlpha=Math.min(1,al3*1.1); dctx.fillStyle='#fff';
@@ -1974,7 +1988,7 @@ if('IntersectionObserver' in window){
           if(md2<MR*MR){var md=Math.sqrt(md2)+0.001, mf=(1-md/MR)*(1.2+mouse.e*2.6); px+=mdx/md*mf*14; py+=mdy/md*mf*14;}
         }
         if(st.pb>0.001){
-          var local=clamp((st.hp-0.012-p.delay)/(0.42*0.80),0,1);
+          var local=clamp((st.fly-0.012-p.delay)/(0.42*0.80),0,1);
           if(local>=1) continue;
           var e=easeC(local), om=1-e;
           var cu=clamp(p.u+0.015*Math.sin(p.ph+t*0.9),0,1);
@@ -1983,7 +1997,7 @@ if('IntersectionObserver' in window){
           px=om*om*px+2*om*e*cx+e*e*bx;
           py=om*om*py+2*om*e*cyy+e*e*by;
           alpha=p.a*(1-smooth(clamp((local-0.74)/0.26,0,1)));
-          fill=p.fly;
+          if(local>0.002) fill=p.fly; /* 静止时保留多彩噪点，起飞后化作蓝青信号 */
         }
         alpha*=st.dustA;
         if(alpha<=0.01) continue;
