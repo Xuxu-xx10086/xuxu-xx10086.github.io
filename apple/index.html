@@ -88,7 +88,7 @@ body.locked{overflow:hidden}
 .hero-dust{z-index:3}
 .hero-copy{position:absolute;z-index:2;left:50%;top:var(--copyTop,11.4vh);width:min(1240px,94vw);padding:0;transform:translateX(-50%);text-align:center;will-change:transform}
 .kicker{margin:0;font-size:13px;font-weight:600;letter-spacing:.17em;color:var(--blue);text-transform:uppercase;opacity:var(--ko,1);animation:heroUp 1s var(--ease) .08s backwards}
-.hero h1{margin:12px 0 0;font-size:clamp(54px,9.3vw,146px);font-weight:700;letter-spacing:-.045em;line-height:1.03;white-space:nowrap;color:var(--tc,#1d1d1f);transform-origin:50% 0;transform:translate3d(0,var(--hy,0px),0) scale(var(--hs,1));will-change:transform}
+.hero h1{margin:12px 0 0;font-size:clamp(56px,10.4vw,156px);font-weight:700;letter-spacing:-.045em;line-height:1.03;white-space:nowrap;color:var(--tc,#1d1d1f);transform-origin:50% 0;transform:translate3d(0,var(--hy,0px),0) scale(var(--hs,1));will-change:transform}
 .hero h1 .hc{display:inline-block;animation:heroCh .9s var(--ease) backwards;animation-delay:calc(.14s + var(--i)*.055s)}
 .hero h1 .nz{opacity:var(--nzo,1);text-shadow:calc(var(--ab,1)*2.6px) 0 rgba(0,113,227,.42),calc(var(--ab,1)*-2.6px) 0 rgba(10,154,148,.36),0 0 calc(var(--ab,1)*18px) rgba(0,113,227,calc(var(--ab,1)*.12));animation:heroCh .9s var(--ease) backwards,nzGlitch 2.7s steps(1,end) 1.35s infinite;animation-delay:calc(.14s + var(--i)*.055s),1.35s;will-change:opacity}
 .hero.is-calm h1 .nz{animation:none}
@@ -2312,8 +2312,8 @@ if('IntersectionObserver' in window){
   var cue=$('#heroCue',hero);
   var skipBtn=$('#introSkip'), introBar=$('#introBar');
   var startAtTop=(window.scrollY||window.pageYOffset||0)<8 && !location.hash;
-  /* v11 开场动画：第一幕沿用 6.2s 慢开场（尾部 2s 粒子收束到波形线），停顿 0.42s，第二幕 2.3s 完成 字形上移 + 窗口升起 + 收尾文案，合计 8.92s */
-  var ACT1_MS=6200, INTRO_HOLD_MS=420, ACT2_MS=2300, INTRO_MS=ACT1_MS+INTRO_HOLD_MS+ACT2_MS;
+  /* v13 开场动画：第一幕 2.35s（字落位 → 尾段粒子收束到波形线），停顿 0.17s，第二幕 1.48s 完成 字形上移 + 窗口升起 + 收尾文案，合计 4.0s */
+  var ACT1_MS=2350, INTRO_HOLD_MS=170, ACT2_MS=1480, INTRO_MS=ACT1_MS+INTRO_HOLD_MS+ACT2_MS;
   var introDone=false, introStarted=false, introStartTs=0, introP=0, introLastP=0;
   var mouse={x:-9999,y:-9999,on:false,e:0};
   var seed=20261218;
@@ -2342,6 +2342,11 @@ if('IntersectionObserver' in window){
     var wave=(Math.sin(u*Math.PI*3.6-0.25)*5.6+Math.sin(u*Math.PI*7.2+0.95)*1.35)*env*k*wv;
     var jag=noise[idx]*10.5*(1-k)*wv;
     return ly+jag+wave;
+  }
+  var LS0=0, LS1=1, LS_W=-1;
+  function lineSpan(){
+    /* v13：波形线只占屏宽约 1/3（上限 520px），居中，避免长线压住画面 */
+    if(LS_W!==W){ var len=Math.min(W*0.36,520); LS0=W*0.5-len*0.5; LS1=W*0.5+len*0.5; LS_W=W; }
   }
   function sigRGB(u){
     u=clamp(u,0,1);
@@ -2409,8 +2414,8 @@ if('IntersectionObserver' in window){
     }
   }
   function autoPhase(t){
-    /* 前段 0.16→0.68 维持原有慢开场；尾段 0.68→1（约 2.0s）专门做“噪声粒子→波形线”收束 */
-    var lead=smooth(clamp((t-0.16)/0.52,0,1)), lt=clamp((t-0.68)/0.32,0,1), tail=smooth(lt);
+    /* 前段 0.12→0.56 让字与噪点落位；尾段 0.52→1（约 1.1s）专门做“噪声粒子→波形线”收束 */
+    var lead=smooth(clamp((t-0.12)/0.44,0,1)), lt=clamp((t-0.52)/0.48,0,1), tail=smooth(lt);
     flyAuto=0.48*(1-Math.pow(1-lt,2)); /* 起速利落，临近波形线轻柔落位 */
     return 0.20*lead+0.22*tail;
   }
@@ -2442,7 +2447,7 @@ if('IntersectionObserver' in window){
   function tick(ts){
     if(!running) return;
     var t=(ts-t0)/1000;
-    if(cur.reveal<1) cur.reveal=easeO(clamp((ts-t0-260)/1900,0,1));
+    if(cur.reveal<1) cur.reveal=easeO(clamp((ts-t0-180)/1250,0,1));
     if(!introDone&&inView){
       if(!introStarted){introStarted=true;introStartTs=ts;}
       var el=ts-introStartTs;
@@ -2477,14 +2482,15 @@ if('IntersectionObserver' in window){
     fctx.clearRect(0,0,W,H);
     var reveal=st.reveal;
     if(reveal<=0.002||st.curveA<=0.004) return;
-    var x0=W*0.035, x1=W*0.965;
+    lineSpan();
+    var x0=LS0, x1=LS1;
     var endX=x0+(x1-x0)*reveal;
     var steps=Math.max(140,Math.floor((x1-x0)/4));
     var g=fctx.createLinearGradient(x0,0,x1,0);
     g.addColorStop(0,'rgba(0,113,227,0)');
-    g.addColorStop(.14,'rgba(0,113,227,.5)');
-    g.addColorStop(.5,'rgba(41,151,255,.8)');
-    g.addColorStop(1,'rgba(10,164,156,.92)');
+    g.addColorStop(.14,'rgba(0,113,227,.4)');
+    g.addColorStop(.5,'rgba(41,151,255,.62)');
+    g.addColorStop(1,'rgba(10,164,156,.72)');
     var lastX=x0, lastY=st.lineY, s=0, u=0, x=0, y=0;
     fctx.save();
     fctx.globalAlpha=st.curveA;
@@ -2499,28 +2505,28 @@ if('IntersectionObserver' in window){
     }
     /* ① 外层柔光：宽描边 + 阴影辉光，像一束发光灯丝 */
     fctx.save();
-    fctx.shadowColor='rgba(0,128,236,.5)'; fctx.shadowBlur=15;
-    fctx.globalAlpha=st.curveA*0.5; fctx.lineWidth=3.4; fctx.strokeStyle=g; fctx.stroke();
+    fctx.shadowColor='rgba(0,128,236,.34)'; fctx.shadowBlur=8;
+    fctx.globalAlpha=st.curveA*0.3; fctx.lineWidth=2.4; fctx.strokeStyle=g; fctx.stroke();
     fctx.restore();
     /* ② 弥散光带 */
-    fctx.globalAlpha=st.curveA*0.16; fctx.lineWidth=8; fctx.strokeStyle=g; fctx.stroke();
+    fctx.globalAlpha=st.curveA*0.1; fctx.lineWidth=4.6; fctx.strokeStyle=g; fctx.stroke();
     /* ③ 主线 */
-    fctx.globalAlpha=st.curveA; fctx.lineWidth=2.1; fctx.strokeStyle=g; fctx.stroke();
+    fctx.globalAlpha=st.curveA*0.88; fctx.lineWidth=1.4; fctx.strokeStyle=g; fctx.stroke();
     /* ④ 纤细白芯高光 */
-    fctx.globalAlpha=st.curveA*0.42; fctx.lineWidth=0.8; fctx.strokeStyle='rgba(255,255,255,.95)'; fctx.stroke();
+    fctx.globalAlpha=st.curveA*0.24; fctx.lineWidth=0.7; fctx.strokeStyle='rgba(255,255,255,.95)'; fctx.stroke();
     /* 端点头部：柔光晕 + 脉冲环 + 光点 */
     if(reveal>0.02){
       var pu=0.5+0.5*Math.sin(t*2.2);
-      var hr=13+pu*4.5;
+      var hr=9+pu*3;
       fctx.globalAlpha=st.curveA;
       var rg=fctx.createRadialGradient(lastX,lastY,0,lastX,lastY,hr);
-      rg.addColorStop(0,'rgba(10,164,156,'+(0.36+pu*0.2).toFixed(3)+')'); rg.addColorStop(1,'rgba(10,164,156,0)');
+      rg.addColorStop(0,'rgba(10,164,156,'+(0.26+pu*0.14).toFixed(3)+')'); rg.addColorStop(1,'rgba(10,164,156,0)');
       fctx.fillStyle=rg; fctx.beginPath(); fctx.arc(lastX,lastY,hr,0,6.2832); fctx.fill();
       var rk=(t*0.45)%1;
-      fctx.strokeStyle='rgba(10,164,156,'+((1-rk)*0.36).toFixed(3)+')'; fctx.lineWidth=1.1;
-      fctx.beginPath(); fctx.arc(lastX,lastY,3.4+rk*15,0,6.2832); fctx.stroke();
-      fctx.fillStyle='#0aa49c'; fctx.beginPath(); fctx.arc(lastX,lastY,3.1,0,6.2832); fctx.fill();
-      fctx.fillStyle='#fff'; fctx.beginPath(); fctx.arc(lastX,lastY,1.3,0,6.2832); fctx.fill();
+      fctx.strokeStyle='rgba(10,164,156,'+((1-rk)*0.24).toFixed(3)+')'; fctx.lineWidth=1;
+      fctx.beginPath(); fctx.arc(lastX,lastY,2.6+rk*10,0,6.2832); fctx.stroke();
+      fctx.fillStyle='#0aa49c'; fctx.beginPath(); fctx.arc(lastX,lastY,2.2,0,6.2832); fctx.fill();
+      fctx.fillStyle='#fff'; fctx.beginPath(); fctx.arc(lastX,lastY,1.0,0,6.2832); fctx.fill();
     }
     fctx.restore();
   }
@@ -2535,7 +2541,8 @@ if('IntersectionObserver' in window){
     c.closePath();
   }
   function drawStream(t,st){
-    var x0=W*0.035, x1=W*0.965, span=x1-x0, A=st.sigA*st.dustA*st.curveA, i;
+    lineSpan();
+    var x0=LS0, x1=LS1, span=x1-x0, A=st.sigA*st.dustA*st.curveA, i;
     for(i=0;i<STR.length;i++){
       var p=STR[i];
       var u=((p.u0+t*p.sp)%1+1)%1;
@@ -2635,7 +2642,7 @@ if('IntersectionObserver' in window){
           if(local>=1) continue;
           var e=easeC(local), om=1-e;
           var cu=clamp(p.u+0.015*Math.sin(p.ph+t*0.9),0,1);
-          var bx=W*0.035+W*0.93*cu, by=curveY(cu,st);
+          lineSpan(); var bx=LS0+(LS1-LS0)*cu, by=curveY(cu,st);
           var cx=(px+bx)/2, cyy=Math.min(py,by)-p.arc;
           px=om*om*px+2*om*e*cx+e*e*bx;
           py=om*om*py+2*om*e*cyy+e*e*by;
@@ -2760,11 +2767,10 @@ if('IntersectionObserver' in window){
     var introH=intro.offsetHeight||170;
     var heroAbsTop=hero.getBoundingClientRect().top+(window.scrollY||window.pageYOffset||0);
     var navInset=Math.min(52,Math.max(0,Math.round(heroAbsTop)));
-    var centerRel=(H-navInset)/2;
-    var padTop=Math.max(46,Math.round(initF*0.36));
-    var copyT=centerRel+(padTop-introTopRel-introH)/2;
-    copyT=Math.max(copyT,12);
-    copyT=Math.min(copyT,H-introH-introTopRel-14);
+    var centerRel=H*0.5; /* v13：开场大标题直接居中于整屏 */
+    var copyT=centerRel-titleTopRel-titleH*0.5;
+    copyT=Math.max(copyT,navInset+10);
+    copyT=Math.min(copyT,H-introH-introTopRel-18);
     hero.style.setProperty('--copyTop',copyT.toFixed(1)+'px');
     var endTop=H*0.114+2;
     tBase={x:copyL+title.offsetLeft,y:copyT+title.offsetTop,w:title.offsetWidth,h:title.offsetHeight};
