@@ -1324,11 +1324,9 @@ html.intro-run .intro-bar{opacity:.8}
 @media(hover:hover){.u-exp:hover{background:rgba(0,0,0,.06);color:var(--ink);transform:translateY(-50%) scale(1.08)}}
 .u-shot{position:relative;flex:1;min-height:0;overflow:hidden;background:#eef0f3;cursor:zoom-in}
 .u-img{position:absolute;left:0;top:0;width:100%;height:auto;display:block;transform-origin:0 0;will-change:transform;transition:transform 1.05s cubic-bezier(.3,.72,.06,1);user-select:none;-webkit-user-drag:none;pointer-events:none}
-.u-shot.u-noanim .u-img,.u-shot.u-noanim .u-ring,.u-shot.u-noanim .u-tag{transition:none!important}
+.u-shot.u-noanim .u-img,.u-shot.u-noanim .u-ring{transition:none!important}
 .u-ring{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;border-radius:14px;opacity:0;box-shadow:0 0 0 2px var(--acc),0 0 0 4px rgba(255,255,255,.88),0 0 0 3000px rgba(9,13,22,.46);transition:left 1.05s cubic-bezier(.3,.72,.06,1),top 1.05s cubic-bezier(.3,.72,.06,1),width 1.05s cubic-bezier(.3,.72,.06,1),height 1.05s cubic-bezier(.3,.72,.06,1),opacity .45s var(--ease)}
-.u-tag{position:absolute;left:0;top:0;display:inline-flex;align-items:center;gap:8px;padding:7px 13px 7px 11px;border-radius:980px;background:#fff;color:var(--ink);font-size:12.5px;font-weight:600;letter-spacing:.01em;line-height:1.2;white-space:nowrap;box-shadow:0 12px 30px -10px rgba(0,0,0,.45),0 0 0 1px rgba(0,0,0,.06);opacity:0;pointer-events:none;transition:left 1.05s cubic-bezier(.3,.72,.06,1),top 1.05s cubic-bezier(.3,.72,.06,1),opacity .4s var(--ease) .15s}
-.u-tag::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--acc);flex:none;box-shadow:0 0 0 3px rgba(0,0,0,.06)}
-.u-aim .u-ring,.u-aim .u-tag{opacity:1}
+.u-aim .u-ring{opacity:1}
 @media (max-width:1023px) and (min-width:768px){
   .u-pin{padding:14px 24px 0}
   .u-head{gap:20px}
@@ -1359,11 +1357,9 @@ html.intro-run .intro-bar{opacity:.8}
   .u-view{margin:14px 0 0;flex:none}
   .u-frame{border-radius:18px 18px 0 0}
   .u-shot{height:238px;flex:none}
-  .u-tag{font-size:11px;padding:6px 10px 6px 9px}
-  .u-tag::before{width:7px;height:7px}
 }
 @media (prefers-reduced-motion:reduce){
-  .u-img,.u-ring,.u-tag,.u-view{transition:none!important}
+  .u-img,.u-ring,.u-view{transition:none!important}
   .u-view{opacity:1!important;transform:none!important}
   .u-wt-bar i{transition:none!important;transform:none!important}
 }
@@ -1702,7 +1698,6 @@ html.intro-run .intro-bar{opacity:.8}
           <div class="u-shot">
             <img class="u-img" src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/VNVbb5AItoiInQxXEQzc4XETnSc" alt="策略池界面" draggable="false">
             <div class="u-ring" aria-hidden="true"></div>
-            <div class="u-tag" aria-hidden="true"></div>
           </div>
         </div>
       </div>
@@ -1735,7 +1730,6 @@ html.intro-run .intro-bar{opacity:.8}
           <div class="u-shot">
             <img class="u-img" src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Pa8qbfcvqoBoRoxmpwkcYlKcnOf" alt="复测中心界面" draggable="false">
             <div class="u-ring" aria-hidden="true"></div>
-            <div class="u-tag" aria-hidden="true"></div>
           </div>
         </div>
       </div>
@@ -3737,22 +3731,22 @@ if(doc.fonts&&doc.fonts.ready&&doc.fonts.ready.then){
   /* 每个选项：fx/fy/fw/fh = 模块矩形（相对截图宽高 0–1）；z = 放大倍数；tag = 指向标签 */
   var CFG={
     data:{iw:2160,ih:1350,items:[
-      {fx:0.2120,fy:0.6948,fw:0.1611,fh:0.1141,z:2.7,tag:'全市场日K · 当前日K获取池 5,585 只'},
-      {fx:0.3759,fy:0.6948,fw:0.1593,fh:0.1141,z:2.7,tag:'全市场日K · 核验通过 5,567 只'},
-      {fx:0.7917,fy:0.3437,fw:0.1655,fh:0.1378,z:2.3,tag:'盘中采集 · 分钟行情 · 目标 60 秒/轮'},
-      {fx:0.8148,fy:0.1481,fw:0.1574,fh:0.0267,z:3.0,tag:'后台连接正常 · 状态读取 13:19:42'}
+      {fx:0.2120,fy:0.6948,fw:0.1611,fh:0.1141,z:2.7},
+      {fx:0.3759,fy:0.6948,fw:0.1593,fh:0.1141,z:2.7},
+      {fx:0.7917,fy:0.3437,fw:0.1655,fh:0.1378,z:2.3},
+      {fx:0.8148,fy:0.1481,fw:0.1574,fh:0.0267,z:3.0}
     ]},
     research:{iw:2160,ih:1350,items:[
-      {fx:0.1991,fy:0.8089,fw:0.1769,fh:0.1081,z:2.4,tag:'策略池 · 策略路线 12 条'},
-      {fx:0.3833,fy:0.8089,fw:0.1935,fh:0.1081,z:2.4,tag:'策略池 · 核心入池 22 个'},
-      {fx:0.5843,fy:0.8089,fw:0.1926,fh:0.1081,z:2.4,tag:'策略池 · 资金观察 80 个'},
-      {fx:0.7833,fy:0.8089,fw:0.2009,fh:0.1081,z:2.4,tag:'策略池 · 高等级策略 5 个'}
+      {fx:0.1991,fy:0.8089,fw:0.1769,fh:0.1081,z:2.4},
+      {fx:0.3833,fy:0.8089,fw:0.1935,fh:0.1081,z:2.4},
+      {fx:0.5843,fy:0.8089,fw:0.1926,fh:0.1081,z:2.4},
+      {fx:0.7833,fy:0.8089,fw:0.2009,fh:0.1081,z:2.4}
     ]},
     evidence:{iw:1400,ih:900,items:[
-      {fx:0.2093,fy:0.8133,fw:0.4850,fh:0.0656,z:1.65,tag:'因子复测工作台 · 历史截面不足'},
-      {fx:0.2093,fy:0.7489,fw:0.4850,fh:0.0500,z:1.65,tag:'因子复测工作台 · 缺少未来收益标签'},
-      {fx:0.2143,fy:0.0611,fw:0.2571,fh:0.0544,z:2.05,tag:'参数估计 · 保存映射参数 / 读取已保存参数'},
-      {fx:0.1964,fy:0.4356,fw:0.1871,fh:0.1233,z:1.90,tag:'可导出样本 600 · 1 个交易日 / 600 只股票'}
+      {fx:0.2093,fy:0.8133,fw:0.4850,fh:0.0656,z:1.65},
+      {fx:0.2093,fy:0.7489,fw:0.4850,fh:0.0500,z:1.65},
+      {fx:0.2143,fy:0.0611,fw:0.2571,fh:0.0544,z:2.05},
+      {fx:0.1964,fy:0.4356,fw:0.1871,fh:0.1233,z:1.90}
     ]}
   };
   function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
@@ -3768,7 +3762,6 @@ if(doc.fonts&&doc.fonts.ready&&doc.fonts.ready.then){
     this.img=sec.querySelector('.u-img');
     this.shot=sec.querySelector('.u-shot');
     this.ring=sec.querySelector('.u-ring');
-    this.tag=sec.querySelector('.u-tag');
     this.W=0; this.H=0; this.i=-1; this.armed=false; this.jump=null; this.jumpT=0; this.armT=0; this.rotT=0; this.userAt=0;
     this.pin._uctl=this;
     this.opts.forEach(function(b,idx){
@@ -3805,12 +3798,6 @@ if(doc.fonts&&doc.fonts.ready&&doc.fonts.ready.then){
     this.ring.style.left=rl.toFixed(1)+'px'; this.ring.style.top=rt.toFixed(1)+'px';
     this.ring.style.width=rw.toFixed(1)+'px'; this.ring.style.height=rh.toFixed(1)+'px';
     this.ring.style.borderRadius=Math.round(clamp(rh*0.24,8,16))+'px';
-    this.tag.textContent=it.tag;
-    var tw=this.tag.offsetWidth||120, th=this.tag.offsetHeight||30;
-    var tl=clamp(rl,10,Math.max(10,W-tw-10));
-    var tt=rt-th-12;
-    if(tt<8) tt=Math.min(H-th-8,rt+rh+12);
-    this.tag.style.left=tl.toFixed(1)+'px'; this.tag.style.top=tt.toFixed(1)+'px';
     if(instant&&this.shot){ void this.shot.offsetWidth; this.shot.classList.remove('u-noanim'); }
     this.i=i;
     for(var k=0;k<this.opts.length;k++){
