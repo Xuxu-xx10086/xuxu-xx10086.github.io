@@ -891,7 +891,7 @@ body.locked{overflow:hidden}
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   *,*::before,*::after{animation-duration:.001ms!important;animation-delay:0ms!important;transition-duration:.001ms!important}
-  .hcard,.tile,.rcard,.tcard,.rm-item,.next,.ccard,.chap-head,.chap-win .appwin,.bento>.tile,.tline,.tline path{opacity:1!important;transform:none!important;stroke-dashoffset:0!important}
+  .hcard,.tile,.rcard,.tcard,.tgroup,.rm-item,.next,.ccard,.chap-head,.chap-win .appwin,.bento>.tile,.tline,.tline path{opacity:1!important;transform:none!important;stroke-dashoffset:0!important}
   .kt-title .kt-c{opacity:1!important;transform:none!important}
 }
 
@@ -1388,6 +1388,78 @@ html.intro-run .intro-bar{opacity:.8}
 .fbrand b{display:block;font-size:20px;font-weight:700;letter-spacing:-.025em;line-height:1.1;color:var(--ink)}
 .fbrand span{display:block;margin-top:5px;font-size:9.5px;font-weight:600;letter-spacing:.16em;color:var(--tert)}
 .fmark{position:absolute;z-index:0;right:-36px;bottom:-52px;width:clamp(170px,20vw,290px);aspect-ratio:151/120;background:var(--emb) center/contain no-repeat;opacity:.06;pointer-events:none;-webkit-user-select:none;user-select:none}
+
+/* ============ v22：团队层级版式（中心主任 → 中心副主任 → 特聘导师×2 → 技术总监 → 项目组成员同级） ============ */
+.about .team{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:auto;gap:12px;margin-top:0}
+.about .tcard{min-height:0}
+.about .tcard.lv1,.about .tcard.lv2,.about .tcard.lv4,.about .tgroup{grid-column:1/-1}
+.about .tcard .tinfo{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;min-width:0}
+.about .tcard .tname{flex:none}
+.about .tcard .trole{display:inline-flex;align-items:center;flex:none;margin:0;padding:4px 12px;border-radius:999px;font-size:12.5px;font-weight:600;line-height:1.4;letter-spacing:.03em;background:var(--tbg,rgba(0,0,0,.05));color:var(--tfg,var(--sub));white-space:nowrap}
+.about .tcard .trole b{color:inherit;font-weight:inherit}
+
+/* 第一层 · 中心主任：深蓝主卡 */
+.about .tcard.lv1{padding:24px 26px;border-radius:26px;border-color:transparent;color:#fff;background:radial-gradient(420px 220px at 86% 0%,rgba(41,151,255,.36),transparent 70%),linear-gradient(120deg,#0d1c34 0%,#15315a 100%);box-shadow:0 30px 56px -30px rgba(13,28,52,.62),inset 0 1px 0 rgba(255,255,255,.08)}
+.about .tcard.lv1 .tav{width:68px;height:68px;font-size:27px;background:linear-gradient(145deg,#3f97ff,#0064d8);box-shadow:inset 0 -2px 6px rgba(0,0,0,.2),0 14px 26px -12px rgba(0,113,227,.7)}
+.about .tcard.lv1 .tname{font-size:28px;letter-spacing:-.02em;color:#fff}
+.about .tcard.lv1 .trole{--tbg:rgba(255,255,255,.13);--tfg:#a9d1ff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.about .tcard.lv1::before{display:none}
+.about .tcard.lv1::after{content:'';position:absolute;right:24px;top:50%;width:66px;height:52px;margin-top:-26px;background:var(--emb) center/contain no-repeat;opacity:.3;pointer-events:none}
+@media(hover:hover){.about.in .tcard.lv1:hover{box-shadow:0 34px 62px -30px rgba(13,28,52,.68),inset 0 1px 0 rgba(255,255,255,.1)}}
+
+/* 第二层 · 中心副主任 */
+.about .tcard.lv2{padding:20px 22px;border-radius:24px}
+.about .tcard.lv2 .tav{width:58px;height:58px;font-size:23px;background:linear-gradient(145deg,#8280ff,#5a58dd)}
+.about .tcard.lv2 .tname{font-size:22px}
+.about .tcard.lv2 .trole{--tbg:rgba(94,92,230,.10);--tfg:#4b49c9}
+
+/* 第三层 · 特聘导师（同列同级，同色同尺寸） */
+.about .tcard.lv3{padding:16px 16px 16px 18px;border-radius:22px;gap:13px}
+.about .tcard.lv3 .tav{width:48px;height:48px;font-size:19px;background:linear-gradient(145deg,#33bdb5,#0a8a85)}
+.about .tcard.lv3 .tname{font-size:18.5px}
+.about .tcard.lv3 .trole{--tbg:rgba(10,154,148,.10);--tfg:#0a7f7a}
+
+/* 第四层 · 技术总监 */
+.about .tcard.lv4{padding:15px 16px 15px 18px;border-radius:22px;gap:13px}
+.about .tcard.lv4 .tav{width:44px;height:44px;font-size:17.5px;background:linear-gradient(145deg,#eda62f,#c47a00)}
+.about .tcard.lv4 .tname{font-size:17.5px}
+.about .tcard.lv4 .trole{--tbg:rgba(196,122,0,.11);--tfg:#9c6000}
+
+/* 项目组成员：同级、无编号、统一中性色 */
+.tgroup{display:flex;flex-direction:column;gap:10px;padding-top:4px;opacity:0}
+.about.in .tgroup{opacity:1;animation:rvUp .82s var(--ease) backwards;animation-delay:calc(.1s + 280ms)}
+.tg-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:0 2px}
+.tg-name{font-size:11.5px;font-weight:700;letter-spacing:.14em;color:var(--sub)}
+.tg-note{font-size:11.5px;color:var(--tert);letter-spacing:.02em}
+.tchips{display:flex;flex-wrap:wrap;gap:8px}
+.tchip{display:inline-flex;align-items:center;gap:10px;padding:7px 16px 7px 8px;border-radius:999px;background:#fff;border:1px solid rgba(0,0,0,.04);box-shadow:0 10px 22px -20px rgba(0,0,0,.2);transition:transform .35s var(--ease),box-shadow .35s var(--ease)}
+.tchip .tav{width:34px;height:34px;font-size:14.5px;background:linear-gradient(145deg,#eef1f5,#dde3ea);color:#4c5868;box-shadow:inset 0 -1px 3px rgba(0,0,0,.08)}
+.tct{display:flex;flex-direction:column;line-height:1.3}
+.tct b{font-size:14px;font-weight:600;color:var(--ink);letter-spacing:-.01em}
+.tct i{font-size:11px;color:var(--tert);letter-spacing:.01em;margin-top:1px}
+@media(hover:hover){.tchip:hover{transform:translateY(-2px);box-shadow:0 16px 26px -20px rgba(0,0,0,.26)}}
+
+@media (max-width:767px){
+  .about .team{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .about .tcard.lv1{padding:18px 18px;border-radius:22px;gap:13px}
+  .about .tcard.lv1 .tav{width:56px;height:56px;font-size:22px}
+  .about .tcard.lv1 .tname{font-size:22px}
+  .about .tcard.lv1::after{width:46px;height:36px;margin-top:-18px;right:16px}
+  .about .tcard.lv2{padding:14px 16px;border-radius:20px;gap:13px}
+  .about .tcard.lv2 .tav{width:48px;height:48px;font-size:19px}
+  .about .tcard.lv2 .tname{font-size:19px}
+  .about .tcard.lv3,.about .tcard.lv4{padding:13px 12px 13px 13px;border-radius:18px;gap:10px;align-items:flex-start}
+  .about .tcard.lv3 .tav{width:40px;height:40px;font-size:16px}
+  .about .tcard.lv4 .tav{width:40px;height:40px;font-size:16px}
+  .about .tcard.lv3 .tname,.about .tcard.lv4 .tname{font-size:16.5px;line-height:1.3}
+  .about .tcard.lv3 .tinfo,.about .tcard.lv4 .tinfo{flex-direction:column;align-items:flex-start;gap:4px}
+  .about .tcard.lv3 .trole,.about .tcard.lv4 .trole{font-size:11px;padding:3px 9px}
+  .about .tcard.lv4{align-items:center}
+  .tchip{padding:6px 13px 6px 7px;gap:8px}
+  .tchip .tav{width:32px;height:32px;font-size:13.5px}
+  .tct b{font-size:13.5px}
+  .tct i{font-size:10.5px}
+}
 </style>
 </head>
 <body>
@@ -1937,7 +2009,7 @@ html.intro-run .intro-bar{opacity:.8}
     <div class="ab-grid">
       <div class="ab-intro">
         <p class="akicker">江西省九江市 · 江西财经大学现代经济管理学院 · AI 经济大数据研究中心</p>
-        <h2>六个人，九块拼图，<br class="mbr"><em>一条证据链</em>。</h2>
+        <h2>十个人，九块拼图，<br class="mbr"><em>一条证据链</em>。</h2>
         <p class="asub">依托经济统计学、大数据管理与应用等数智学科群，把「人工智能 + 商科」落在真实的量化研究流程里。</p>
         <ul class="creed-list">
           <li class="creed-row"><i>01</i><div><b>逻辑先行</b><span>先记录研究假设与来源，再进入计算和检验。</span></div></li>
@@ -1947,36 +2019,36 @@ html.intro-run .intro-bar{opacity:.8}
         <div class="gh-wrap"><a class="ghstat" href="https://github.com/DUer27/M-quant" target="_blank" rel="noopener">代码长在 GitHub 上 · <span class="count" data-to="284">284</span> 次提交 · <span class="count" data-to="5">5</span> 位贡献者 · 自 2026-07-07 ↗</a></div>
       </div>
       <div class="team">
-        <article class="tcard" style="--c:var(--blue);--d:0ms">
-          <span class="tidx">01</span>
+        <article class="tcard lv1" style="--c:var(--blue);--d:0ms">
+          <span class="tav">刘</span>
+          <div class="tinfo"><h3 class="tname">刘凯</h3><p class="trole"><b>中心主任</b></p></div>
+        </article>
+        <article class="tcard lv2" style="--c:var(--indigo);--d:70ms">
           <span class="tav">袁</span>
-          <div class="tinfo"><h3 class="tname">袁文</h3><p class="trole"><b>指导老师</b> · 研究指导</p><p class="torg">AI 经济大数据研究中心</p></div>
+          <div class="tinfo"><h3 class="tname">袁文</h3><p class="trole"><b>中心副主任</b></p></div>
         </article>
-        <article class="tcard" style="--c:var(--indigo);--d:70ms">
-          <span class="tidx">02</span>
-          <span class="tav">毛</span>
-          <div class="tinfo"><h3 class="tname">毛宗航</h3><p class="trole"><b>项目组长</b> · 统筹管理</p><p class="torg">M-quant 项目组</p></div>
+        <article class="tcard lv3" style="--c:var(--teal);--d:140ms">
+          <span class="tav">戴</span>
+          <div class="tinfo"><h3 class="tname">戴攸峥</h3><p class="trole"><b>特聘导师</b></p></div>
         </article>
-        <article class="tcard" style="--c:var(--teal);--d:140ms">
-          <span class="tidx">03</span>
-          <span class="tav">陈</span>
-          <div class="tinfo"><h3 class="tname">陈旭阳</h3><p class="trole"><b>数学建模</b> · 模型推导</p><p class="torg">M-quant 项目组</p></div>
+        <article class="tcard lv3" style="--c:var(--teal);--d:140ms">
+          <span class="tav">赵</span>
+          <div class="tinfo"><h3 class="tname">赵海福</h3><p class="trole"><b>特聘导师</b></p></div>
         </article>
-        <article class="tcard" style="--c:var(--amber);--d:210ms">
-          <span class="tidx">04</span>
-          <span class="tav">姜</span>
-          <div class="tinfo"><h3 class="tname">姜尚农</h3><p class="trole"><b>量化决策</b> · 策略设计</p><p class="torg">M-quant 项目组</p></div>
+        <article class="tcard lv4" style="--c:var(--amber);--d:210ms">
+          <span class="tav">张</span>
+          <div class="tinfo"><h3 class="tname">张新春</h3><p class="trole"><b>技术总监</b></p></div>
         </article>
-        <article class="tcard" style="--c:var(--green);--d:280ms">
-          <span class="tidx">05</span>
-          <span class="tav">徐</span>
-          <div class="tinfo"><h3 class="tname">徐泽亮</h3><p class="trole"><b>数据分析</b> · 统计分析</p><p class="torg">M-quant 项目组</p></div>
-        </article>
-        <article class="tcard" style="--c:var(--red);--d:350ms">
-          <span class="tidx">06</span>
-          <span class="tav">潘</span>
-          <div class="tinfo"><h3 class="tname">潘沈晨</h3><p class="trole"><b>回测引擎</b> · 结果复核</p><p class="torg">M-quant 项目组</p></div>
-        </article>
+        <div class="tgroup">
+          <div class="tg-head"><span class="tg-name">M-quant 项目组</span><span class="tg-note">成员同级 · 排名不分先后</span></div>
+          <div class="tchips">
+            <div class="tchip"><span class="tav">毛</span><div class="tct"><b>毛宗航</b><i>项目组长 · 统筹管理</i></div></div>
+            <div class="tchip"><span class="tav">陈</span><div class="tct"><b>陈旭阳</b><i>数学建模 · 模型推导</i></div></div>
+            <div class="tchip"><span class="tav">姜</span><div class="tct"><b>姜尚农</b><i>量化决策 · 策略设计</i></div></div>
+            <div class="tchip"><span class="tav">徐</span><div class="tct"><b>徐泽亮</b><i>数据分析 · 统计分析</i></div></div>
+            <div class="tchip"><span class="tav">潘</span><div class="tct"><b>潘沈晨</b><i>回测引擎 · 结果复核</i></div></div>
+          </div>
+        </div>
       </div>
     </div>
   </div>
