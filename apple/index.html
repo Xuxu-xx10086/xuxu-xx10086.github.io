@@ -1460,6 +1460,22 @@ html.intro-run .intro-bar{opacity:.8}
   .tct b{font-size:13.5px}
   .tct i{font-size:10.5px}
 }
+
+/* ============ v23：#map 速览影片 → 挂载真视频（标题帧 poster · 点按播放 · 播完回封面） ============ */
+.fm-card{cursor:pointer}
+.fm-video{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;background:#05070c}
+.fm-card .fm-play{padding:0;margin:0;font:inherit;-webkit-appearance:none;appearance:none;cursor:pointer;z-index:2}
+.fm-card .fm-tag,.fm-card .fm-bar{z-index:2;pointer-events:none;transition:opacity .45s var(--ease)}
+.fm-card.is-playing{cursor:default}
+.fm-card.is-playing .fm-play{opacity:0;pointer-events:none;transform:translate(-50%,-50%) scale(.86);transition:transform .4s var(--ease),background .3s,opacity .3s}
+.fm-card.is-playing .fm-play::after{animation:none;opacity:0}
+.fm-card.is-playing .fm-tag,.fm-card.is-playing .fm-bar{opacity:0}
+.fm-card .fm-play:focus-visible{outline:2px solid #2997ff;outline-offset:4px}
+.fm-video:focus{outline:none}
+@media (prefers-reduced-motion:reduce){
+  .fm-card .fm-tag,.fm-card .fm-bar{transition:none}
+  .fm-card.is-playing .fm-play{transform:translate(-50%,-50%)}
+}
 </style>
 </head>
 <body>
@@ -1642,38 +1658,25 @@ html.intro-run .intro-bar{opacity:.8}
           <span class="fm-ln"><span class="fm-rise"><span class="fm-dc" data-c="快">快</span><span class="fm-dc" data-c="速">速</span><span class="fm-hl"><span class="fm-dc" data-c="深">深</span><span class="fm-dc" data-c="入">入</span></span><span class="fm-dc" data-c="了">了</span><span class="fm-dc" data-c="解">解</span></span></span>
           <span class="fm-ln"><span class="fm-rise"><span class="fm-wd">我们</span><span class="fm-q">？</span></span></span>
         </h2>
-        <p class="fm-sub">90 秒速览：从数据采集到模型解释——<br class="fm-br">九个板块，一条证据链。</p>
+        <p class="fm-sub">5 分钟速览：跟着一条「放量突破」策略走完全程——<br class="fm-br">九个板块，一条证据链。</p>
         <div class="fm-cta">
           <button type="button" class="fm-link" id="fmPlay">
             <span class="fm-link-ic" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M7.5 4.8v14.4L19.6 12z"/></svg></span>
             播放速览视频
           </button>
-          <span class="fm-meta">01:30 · 九个板块 · 真界面真读数</span>
+          <span class="fm-meta">05:00 · 九个板块 · 真界面真读数</span>
         </div>
       </div>
       <div class="fm-stage" id="fmStage">
         <div class="fm-glow" aria-hidden="true"></div>
-        <button type="button" class="fm-card" id="fmCard" aria-label="播放 M-quant 90 秒速览视频（视频位 16:9）">
-          <span class="fm-poster" aria-hidden="true">
-            <svg class="fm-wave" viewBox="0 0 720 405" preserveAspectRatio="none" aria-hidden="true">
-              <defs>
-                <linearGradient id="fmWaveG" x1="0" y1="0" x2="1" y2="0">
-                  <stop offset="0" stop-color="#2997ff" stop-opacity="0"/>
-                  <stop offset=".22" stop-color="#2997ff" stop-opacity=".85"/>
-                  <stop offset=".62" stop-color="#0071e3" stop-opacity=".9"/>
-                  <stop offset="1" stop-color="#0a9a94" stop-opacity=".85"/>
-                </linearGradient>
-              </defs>
-              <path class="fm-wv-glow" d=""/>
-              <path class="fm-wv" d=""/>
-              <path class="fm-wv-sweep" d=""/>
-              <path class="fm-wv2" d=""/>
-            </svg>
-          </span>
-          <span class="fm-tag">视频位 · 16:9</span>
-          <span class="fm-play" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M7.6 4.9v14.2L19.8 12z"/></svg></span>
-          <span class="fm-bar"><b>M-quant · 90 秒速览</b><em>01:30</em></span>
-        </button>
+        <div class="fm-card" id="fmCard" role="group" aria-label="M-quant 速览影片：投资决策量化平台，5 分钟">
+          <video class="fm-video" id="fmVideo" playsinline preload="metadata" poster="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/XKLLbIUg1oqCMnxpje5crkfJncc" aria-label="M-quant 5 分钟速览影片">
+            <source src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/FSGlb6edWofEIzxbHsqcEqhrnMh" type="video/mp4">
+          </video>
+          <span class="fm-tag" aria-hidden="true">速览影片 · 16:9</span>
+          <button type="button" class="fm-play" id="fmPlayBig" aria-label="播放 M-quant 速览影片"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.6 4.9v14.2L19.8 12z"/></svg></button>
+          <span class="fm-bar" aria-hidden="true"><b>M-quant · 5 分钟速览</b><em>05:00</em></span>
+        </div>
         <span class="fm-emo-pos p1" style="--dx:10px;--dy:8px;--fd:4.8s;--fdl:.1s"><span class="fm-emo" style="--r:-8deg;--d:1.02s" role="img" aria-label="影片">🎬</span></span>
         <span class="fm-emo-pos p2" style="--dx:14px;--dy:10px;--fd:5.4s;--fdl:.5s"><span class="fm-emo" style="--r:7deg;--d:1.11s" role="img" aria-label="行情">📈</span></span>
         <span class="fm-emo-pos p3" style="--dx:12px;--dy:9px;--fd:4.4s;--fdl:.9s"><span class="fm-emo" style="--r:6deg;--d:1.20s" role="img" aria-label="实验">🧪</span></span>
@@ -4362,6 +4365,42 @@ if(doc.fonts&&doc.fonts.ready&&doc.fonts.ready.then){
     },{passive:true});
     sec.addEventListener('pointerleave',function(){ stage.style.setProperty('--mx','0'); stage.style.setProperty('--my','0'); });
   }
+})();
+</script>
+
+<script>
+/* ---------- v23: #map 速览影片 → 真视频（点按播放 / 播完回封面 / 滚出视线暂停） ---------- */
+(function(){
+  var sec=document.getElementById('map'); if(!sec||!sec.classList.contains('fm')) return;
+  var card=sec.querySelector('#fmCard'), v=sec.querySelector('#fmVideo');
+  if(!card||!v) return;
+  var link=sec.querySelector('#fmPlay');
+  function playing(){ return card.classList.contains('is-playing'); }
+  function arm(){ card.classList.add('is-playing'); v.controls=true; }
+  function disarm(){ card.classList.remove('is-playing'); v.controls=false; }
+  function play(){
+    if(v.ended){ try{ v.currentTime=0; }catch(e){} }
+    arm();
+    var p=v.play();
+    if(p&&p.catch) p.catch(function(){ disarm(); });
+  }
+  card.addEventListener('click',function(e){
+    if(playing()) return;
+    if(e.target&&e.target.closest&&e.target.closest('.fm-play')) e.preventDefault();
+    play();
+  });
+  if(link) link.addEventListener('click',function(){
+    try{ card.scrollIntoView({behavior:'smooth',block:'center'}); }catch(e){ card.scrollIntoView(); }
+    play();
+  });
+  v.addEventListener('ended',disarm);
+  v.addEventListener('error',function(){ disarm(); },true);
+  if('IntersectionObserver' in window){
+    new IntersectionObserver(function(es){
+      es.forEach(function(e){ if(!e.isIntersecting&&!v.paused&&!v.ended){ try{ v.pause(); }catch(err){} } });
+    },{threshold:0.06}).observe(card);
+  }
+  window.__fmVideo=v;
 })();
 </script>
 
