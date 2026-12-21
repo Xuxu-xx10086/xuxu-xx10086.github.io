@@ -1476,6 +1476,26 @@ html.intro-run .intro-bar{opacity:.8}
   .fm-card .fm-tag,.fm-card .fm-bar{transition:none}
   .fm-card.is-playing .fm-play{transform:translate(-50%,-50%)}
 }
+
+/* ============ v24：项目组成员重排——陈旭阳（+视频制作）/ 徐泽亮（+网页制作）下沉一行、分居两边 ============ */
+.tchips{justify-content:center}
+.tsides{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px}
+.tsides .tchip{min-width:0}
+.tsides .tchip .tav{flex:none}
+.tsides .tct{min-width:0}
+@media (min-width:768px) and (max-width:1120px){
+  /* 1024 左右两栏时团队列只有 ~490px：3 个居中 chip 收紧一号，保证仍是一行 */
+  .tchips{gap:6px}
+  .tchips .tchip{padding:6px 10px 6px 7px;gap:8px}
+  .tchips .tchip .tav{width:30px;height:30px;font-size:13px}
+  .tchips .tct b{font-size:13px}
+  .tchips .tct i{font-size:10px}
+}
+@media (max-width:767px){
+  .tsides{gap:8px}
+  .tsides .tchip{padding:6px 10px 6px 7px;gap:7px}
+  .tsides .tct i{line-height:1.35}
+}
 </style>
 </head>
 <body>
@@ -2046,10 +2066,13 @@ html.intro-run .intro-bar{opacity:.8}
           <div class="tg-head"><span class="tg-name">M-quant 项目组</span><span class="tg-note">成员同级 · 排名不分先后</span></div>
           <div class="tchips">
             <div class="tchip"><span class="tav">毛</span><div class="tct"><b>毛宗航</b><i>项目组长 · 统筹管理</i></div></div>
-            <div class="tchip"><span class="tav">陈</span><div class="tct"><b>陈旭阳</b><i>数学建模 · 模型推导</i></div></div>
             <div class="tchip"><span class="tav">姜</span><div class="tct"><b>姜尚农</b><i>量化决策 · 策略设计</i></div></div>
-            <div class="tchip"><span class="tav">徐</span><div class="tct"><b>徐泽亮</b><i>数据分析 · 统计分析</i></div></div>
             <div class="tchip"><span class="tav">潘</span><div class="tct"><b>潘沈晨</b><i>回测引擎 · 结果复核</i></div></div>
+          </div>
+          <div class="tsides">
+            <div class="tchip"><span class="tav">陈</span><div class="tct"><b>陈旭阳</b><i>数学建模 · 模型推导 · 视频制作</i></div></div>
+            <div class="tchip"><span class="tav">徐</span><div class="tct"><b>徐泽亮</b><i>数据分析 · 统计分析 · 网页制作</i></div></div>
+          </div>
           </div>
         </div>
       </div>
